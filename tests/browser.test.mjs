@@ -146,7 +146,8 @@ test("carrossel responde a setas, teclado e indicadores, e abre detalhes", async
     const y = Math.round(central.y + central.height / 2);
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + 220, y, { steps: 12 });
+    // Excede o limiar do Swiper mesmo quando o gesto dura mais de 300 ms.
+    await page.mouse.move(x + central.width * 0.7, y, { steps: 12 });
     await page.mouse.up();
     await selected.getByRole("link", { name: "Ver detalhes de Cardápio digital" }).waitFor();
 
@@ -278,7 +279,7 @@ test("portfólio amplia modelos por teclado e toque e devolve o foco ao fechar",
   }
 });
 
-test("detalhe exibe mensagem de orçamento e Academy abre produto previsto sem checkout", async () => {
+test("detalhe exibe mensagem de orçamento e Academy abre a oferta confirmada", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     await page.goto(`${baseUrl}/servicos/criacao-de-sites/`);
@@ -296,10 +297,52 @@ test("detalhe exibe mensagem de orçamento e Academy abre produto previsto sem c
     await product.getByText(/Produto de terceiros/).waitFor();
     assert.equal(await product.getAttribute("open"), null);
     await product.locator("summary").press("Enter");
-    await product.getByText("Os detalhes da oferta serão publicados após confirmação.").waitFor();
+    await product.getByText("Acesso ao treinamento por 1 ano.").waitFor();
     assert.ok(await productTitle.isVisible());
-    assert.equal(await product.getByRole("link", { name: /Kiwify/ }).count(), 0);
+    await product.getByRole("link", { name: "Comprar agora" }).waitFor();
   } finally {
     await page.close();
+  }
+});
+
+test("links afiliados abrem de forma isolada com afid intacto em desktop e mobile", async () => {
+  const links = [
+    ["Conhecer o treinamento", "https://kiwify.app/TgbXrBR?afid=p10zp7Y3"],
+    ["Comprar agora", "https://pay.kiwify.com.br/bHG6tIG?afid=p10zp7Y3"],
+  ];
+
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(`${baseUrl}/servicos/cursos-e-inteligencia-artificial/`);
+      const product = page.locator(".academy-product");
+      await product.locator("summary").click();
+      for (const [label, expected] of links) {
+        const link = product.getByRole("link", { name: label });
+        assert.equal(await link.getAttribute("href"), expected);
+        assert.equal(await link.getAttribute("target"), "_blank");
+        assert.deepEqual((await link.getAttribute("rel")).split(" ").sort(), [
+          "noopener",
+          "noreferrer",
+          "sponsored",
+        ]);
+        const bounds = await link.boundingBox();
+        assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width);
+
+        // A resposta é local. O teste não abre um checkout real.
+        await page.context().route(
+          (url) => url.href === expected,
+          (route) =>
+            route.fulfill({ body: "Destino afiliado de teste", contentType: "text/plain" }),
+        );
+        const [popup] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+        await popup.waitForURL(expected);
+        assert.equal(new URL(popup.url()).searchParams.get("afid"), "p10zp7Y3");
+        assert.equal(await popup.evaluate(() => window.opener), null);
+        await popup.close();
+      }
+    } finally {
+      await page.close();
+    }
   }
 });

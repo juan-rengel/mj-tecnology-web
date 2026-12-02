@@ -84,5 +84,6 @@ export function getKiwifyAffiliateUrl(
   if (!url || !["kiwify.app", "pay.kiwify.com.br"].includes(url.hostname) || url.pathname === "/") {
     return null;
   }
-  return url.href;
+  const identifiers = url.searchParams.getAll("afid");
+  return identifiers.length === 1 && identifiers[0].trim() ? value : null;
 }

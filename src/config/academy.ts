@@ -1,3 +1,5 @@
+import { sistemaIasAffiliateLinks } from "./integrations.ts";
+
 export const academyProductTypes = {
   own: "Produto próprio",
   partner: "Produto de parceiro",
@@ -15,6 +17,8 @@ export type AcademyProduct = {
   price: string | null;
   type: keyof typeof academyProductTypes;
   affiliateUrl: string | null;
+  checkoutUrl: string | null;
+  accessPeriod: string | null;
   status: "planned" | "published";
   affiliateNotice: string | null;
 };
@@ -22,14 +26,16 @@ export type AcademyProduct = {
 export const academyProducts: readonly AcademyProduct[] = [
   {
     name: "Sistema IAs — Domine a Inteligência Artificial",
-    producer: null,
+    producer: "69.240.956 CLEBERSON DA SILVA OLIVEIRA",
     category: "Inteligência artificial",
     description: null,
     image: null,
     price: null,
     type: "affiliate",
-    affiliateUrl: null,
-    status: "planned",
+    affiliateUrl: sistemaIasAffiliateLinks.sales,
+    checkoutUrl: sistemaIasAffiliateLinks.checkout,
+    accessPeriod: "1 ano",
+    status: "published",
     affiliateNotice,
   },
 ];

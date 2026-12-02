@@ -57,12 +57,8 @@ test("redes e links afiliados exigem destinos HTTPS apropriados", () => {
   assert.equal(getKiwifyAffiliateUrl(other, [other]), null);
 });
 
-test("a oferta prevista e os recursos provisórios permanecem sem dados inventados", () => {
-  assert.ok(
-    academyProducts.every(
-      (product) => product.status === "planned" && !product.price && !product.affiliateUrl,
-    ),
-  );
+test("a oferta não divulga preço e os recursos provisórios permanecem sem dados inventados", () => {
+  assert.ok(academyProducts.every((product) => product.price === null));
   assert.equal(officialLogo, null);
   assert.equal(siteIdentity.origin, null);
   assert.equal(siteIdentity.socialImage, null);

@@ -971,3 +971,14 @@ body:has(.whatsapp-float) .site-footer {
     transition: none;
   }
 }
+
+.academy-offer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.academy-offer-links .button {
+  margin-top: 0;
+}

@@ -71,7 +71,7 @@ test("o detalhe comercial exibe benefício, modelo conceitual e rota de atendime
   assert.match(contact, /assim que estiver disponível/);
 });
 
-test("NEXORA descreve módulos previstos e a Academy exibe o curso sem oferta ativa", async () => {
+test("NEXORA descreve módulos previstos e a Academy exibe a oferta confirmada", async () => {
   const [nexora, academy] = await Promise.all([
     readExport("servicos/nexora/index.html"),
     readExport("servicos/cursos-e-inteligencia-artificial/index.html"),
@@ -90,10 +90,13 @@ test("NEXORA descreve módulos previstos e a Academy exibe o curso sem oferta at
     assert.ok(nexora.includes(text), text);
   }
   assert.match(academy, /Sistema IAs — Domine a Inteligência Artificial/);
-  assert.match(academy, /Produto previsto/);
+  assert.match(academy, /Produto de terceiros/);
+  assert.match(academy, /Acesso ao treinamento por 1 ano/);
+  assert.match(academy, /Conhecer o treinamento/);
+  assert.match(academy, /Comprar agora/);
+  assert.doesNotMatch(academy, /R\$|Produto previsto/);
   assert.match(academy, /poderá receber comissão/);
   assert.match(academy, /externamente pela Kiwify/);
-  assert.doesNotMatch(academy, /Ver oferta na Kiwify/);
 });
 
 test("a exportação inclui portfólio, privacidade, informações comerciais e SEO", async () => {

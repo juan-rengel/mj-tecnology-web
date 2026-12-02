@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { integrations } from "../src/config/integrations.ts";
+import { integrations, sistemaIasAffiliateLinks } from "../src/config/integrations.ts";
 import { navigation, servicePath } from "../src/config/navigation.ts";
 import { formatPricing, services } from "../src/config/services.ts";
 
@@ -29,11 +29,11 @@ test("os preços iniciais e os tipos de oferta seguem o catálogo comercial", ()
   );
 });
 
-test("as integrações começam sem links ou IDs comerciais", () => {
+test("somente os links de afiliado aprovados estão configurados", () => {
   assert.deepEqual(integrations, {
     whatsappBusiness: null,
     social: { instagram: null, facebook: null, tiktok: null, youtube: null },
-    kiwifyAffiliateLinks: [],
+    kiwifyAffiliateLinks: Object.values(sistemaIasAffiliateLinks),
     analytics: { metaPixelId: null, googleAnalyticsId: null },
     nexoraPresentationUrl: null,
   });

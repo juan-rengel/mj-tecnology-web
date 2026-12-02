@@ -8,8 +8,9 @@ import { FeatureHero } from "./feature-hero";
 
 export function AcademyProductCard({ product }: { product: AcademyProduct }) {
   const published = product.status === "published";
-  const affiliateUrl =
-    published && product.type === "affiliate" ? getKiwifyAffiliateUrl(product.affiliateUrl) : null;
+  const affiliate = published && product.type === "affiliate";
+  const salesUrl = affiliate ? getKiwifyAffiliateUrl(product.affiliateUrl) : null;
+  const checkoutUrl = affiliate ? getKiwifyAffiliateUrl(product.checkoutUrl) : null;
 
   return (
     <details className="detail-panel academy-product">
@@ -34,13 +35,33 @@ export function AcademyProductCard({ product }: { product: AcademyProduct }) {
         {published ? (
           <>
             {product.producer && <p>Produção de {product.producer}</p>}
+            {product.accessPeriod && <p>{`Acesso ao treinamento por ${product.accessPeriod}.`}</p>}
             {product.description && <p>{product.description}</p>}
             {product.price && <p>{product.price}</p>}
             {product.type === "affiliate" && <p>{product.affiliateNotice ?? affiliateNotice}</p>}
-            {affiliateUrl && (
-              <a className="button button-outline" href={affiliateUrl} rel="sponsored">
-                Ver oferta na Kiwify
-              </a>
+            {(salesUrl || checkoutUrl) && (
+              <div className="academy-offer-links">
+                {salesUrl && (
+                  <a
+                    className="button button-outline"
+                    href={salesUrl}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                  >
+                    Conhecer o treinamento
+                  </a>
+                )}
+                {checkoutUrl && (
+                  <a
+                    className="button button-primary"
+                    href={checkoutUrl}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                  >
+                    Comprar agora
+                  </a>
+                )}
+              </div>
             )}
           </>
         ) : (

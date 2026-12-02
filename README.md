@@ -19,7 +19,7 @@ Abra `http://localhost:3000`.
 - `src/components/` contém a navegação responsiva, o carrossel Swiper com indicadores Motion, os cards e as apresentações comerciais.
 - `src/config/services.ts` mantém nomes, slugs, tipos de oferta e preços iniciais. Valores em reais são armazenados como centavos inteiros.
 - `src/config/navigation.ts` reúne os links principais. `src/config/service-content.ts` mantém descrições, benefícios e modelos conceituais. `src/config/academy.ts` distingue produtos próprios, de parceiros e de afiliados e controla o estado de publicação.
-- `src/config/integrations.ts` reserva WhatsApp Business, redes sociais, Kiwify, Meta Pixel, Google Analytics e a apresentação do NEXORA. Os campos estão vazios. O contato apresenta o estado do canal até que um endereço real de WhatsApp Business seja configurado. Não há carregamento de scripts de rastreamento.
+- `src/config/integrations.ts` reserva WhatsApp Business, redes sociais, Kiwify, Meta Pixel, Google Analytics e a apresentação do NEXORA. Os links confirmados do Sistema IAs estão configurados. Os demais canais aguardam dados oficiais. O contato apresenta o estado do canal até que um endereço real de WhatsApp Business seja configurado. Não há carregamento de scripts de rastreamento.
 - `src/styles/tokens.css` define a paleta da marca para CSS e Tailwind.
 - `tests/` usa o executor nativo do Node para verificar as configurações e os artefatos estáticos.
 
@@ -48,7 +48,7 @@ Em uma etapa futura, configure o Pages com Node.js 24, pnpm 11.25.0, comando de 
 - Identidade tipográfica provisória da MJ Tecnology e nome MJ Academy.
 - Nove imagens definitivas para os cards e detalhes, incluindo mockup comercial aprovado do NEXORA e imagem oficial do primeiro curso. Os arquivos SVG existentes são composições originais de referência.
 - Revisão do escopo comercial dos serviços e modelos conceituais.
-- Canal oficial de atendimento. A vitrine mantém o Sistema IAs como previsto até aprovação de produtor, descrição, imagem, preço e link da Kiwify.
+- Canal oficial de atendimento. O Sistema IAs exibe a oferta de acesso por um ano. A descrição, a imagem e o preço continuam fora da vitrine.
 
 O COMANDO 003 aguarda autorização.
 
@@ -63,7 +63,7 @@ A versão ainda estava abaixo da janela padrão de 24 horas do pnpm. Como a fund
 - Em `src/config/brand.ts`, informe o logotipo oficial com dimensões e caminho local. Para cada novo WebP (proporção 800:520), salve o arquivo em `public/media/services/` e associe o caminho ao slug em `serviceImages`. Os SVGs permanecem como fallback.
 - Configure `siteIdentity.origin` com a origem HTTPS oficial e `siteIdentity.socialImage` com imagem, texto alternativo e dimensões. As páginas têm títulos e descrições próprios. A origem confirma os endereços canônicos. A imagem só aparece no compartilhamento quando a origem e o arquivo oficial estiverem configurados.
 - Em `src/config/integrations.ts`, inclua apenas o endereço oficial do WhatsApp Business (`wa.me` ou `api.whatsapp.com/send`), os perfis oficiais, a apresentação aprovada do NEXORA e os links da Kiwify aprovados. Os links do site só aparecem quando têm destinos compatíveis. Rastreamento continua desativado.
-- Em `src/config/academy.ts`, confirme identificação do produtor, tipo de produto, descrição, imagem e eventual preço. Altere o estado do produto para `published` após aprovação. Para ativar o botão de afiliado, use o mesmo link oficial no produto e na lista `kiwifyAffiliateLinks`.
+- Em `src/config/academy.ts`, confirme identificação do produtor, tipo de produto, descrição, imagem e eventual preço. Altere o estado do produto para `published` após aprovação. Associe a página de vendas a `affiliateUrl` e o checkout a `checkoutUrl`. Registre os dois endereços aprovados em `kiwifyAffiliateLinks`, mantendo o parâmetro `afid` de cada link.
 - Revise as páginas de privacidade e informações comerciais com a identificação jurídica, dados aplicáveis de registro, canal oficial de atendimento e contato de privacidade confirmados. Valide os detalhes do provedor de hospedagem, o tratamento efetivo de dados e as condições comerciais antes de publicar.
 - Os exemplos do portfólio e do NEXORA são ilustrações conceituais. Preserve essa identificação ao substituir os recursos.
 
