@@ -40,12 +40,7 @@ export function ServiceCard({
 
   if (active) {
     return (
-      <Link
-        draggable={false}
-        className="service-card"
-        href={servicePath(service.slug)}
-        aria-label={`Ver detalhes de ${service.name}`}
-      >
+      <Link draggable={false} className="service-card" href={servicePath(service.slug)}>
         {art}
         {details}
       </Link>

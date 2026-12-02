@@ -5,9 +5,12 @@ import { join, resolve, sep } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { servicePath } from "../src/config/navigation.ts";
+import { services } from "../src/config/services.ts";
 
 const output = fileURLToPath(new URL("../out", import.meta.url));
 const evidence = process.env.MJ_SCREENSHOTS;
+const axeScript = process.env.MJ_AXE_SCRIPT;
 const widths = [320, 360, 390, 430, 768, 1024, 1440, 1920];
 const pages = [
   ["/", "inicio"],
@@ -19,6 +22,13 @@ const pages = [
   ["/portfolio/", "portfolio"],
   ["/politica-de-privacidade/", "privacidade"],
   ["/informacoes-comerciais/", "comercial"],
+  ...services
+    .filter(
+      ({ slug }) =>
+        !["criacao-de-sites", "nexora", "cursos-e-inteligencia-artificial"].includes(slug),
+    )
+    .map(({ slug }) => [servicePath(slug), slug]),
+  ["/pagina-inexistente/", "erro-404", 404],
 ];
 const contentTypes = {
   html: "text/html; charset=utf-8",
@@ -77,12 +87,17 @@ for (const width of widths) {
       hasTouch: width < 768,
     });
     const errors = [];
+    const externalRequests = [];
+    const auditIssues = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (new URL(request.url()).origin !== baseUrl) externalRequests.push(request.url());
+    });
 
     try {
-      for (const [path, name] of pages) {
+      for (const [path, name, status = 200] of pages) {
         const response = await page.goto(baseUrl + path);
-        assert.equal(response.status(), 200, path);
+        assert.equal(response.status(), status, path);
         await page.locator("h1").waitFor();
 
         const noOverflow = await page.evaluate(
@@ -92,19 +107,35 @@ for (const width of widths) {
 
         if (path === "/") {
           const active = page.locator(".swiper-initialized .swiper-slide-active");
-          await active.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+          await active.getByRole("link", { name: /Criação de sites.*Ver detalhes/ }).waitFor();
           const bounds = await active.boundingBox();
           assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, "card central visível");
         }
 
-        if (evidence && (width === 390 || width === 1440)) {
+        const reviewWidth = width === 390 || width === 768 || width === 1440;
+        if (axeScript && reviewWidth) {
+          await page.addScriptTag({ path: axeScript });
+          const violations = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const result = await window.axe.run({
+              runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+            });
+            return result.violations.map(({ id, nodes }) => ({
+              id,
+              targets: nodes.map(({ target }) => target),
+            }));
+          });
+          if (violations.length) auditIssues.push({ path, violations });
+        }
+
+        if (evidence && reviewWidth) {
           await page.evaluate(async () => {
             await document.fonts.ready;
             const images = [...document.images].filter((image) => image.getClientRects().length);
             for (const image of images) image.loading = "eager";
             await Promise.all(images.map((image) => image.decode()));
           });
-          const device = width === 390 ? "mobile" : "desktop";
+          const device = width === 390 ? "mobile" : width === 768 ? "tablet" : "desktop";
           await page.screenshot({
             path: join(evidence, `${name}-${device}.png`),
             fullPage: true,
@@ -121,6 +152,8 @@ for (const width of widths) {
       }
 
       assert.deepEqual(errors, []);
+      assert.deepEqual(externalRequests, []);
+      assert.deepEqual(auditIssues, [], `Acessibilidade em ${width}px`);
     } finally {
       await page.close();
     }
@@ -134,7 +167,7 @@ test("carrossel responde a setas, teclado e indicadores, e abre detalhes", async
     await page.goto(baseUrl);
     const gallery = page.getByRole("region", { name: "Explore o catálogo" });
     const selected = gallery.locator(".swiper-slide-active");
-    await selected.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+    await selected.getByRole("link", { name: /Criação de sites.*Ver detalhes/ }).waitFor();
 
     const sideTransform = await gallery
       .locator(".swiper-slide-next")
@@ -149,23 +182,23 @@ test("carrossel responde a setas, teclado e indicadores, e abre detalhes", async
     // Excede o limiar do Swiper mesmo quando o gesto dura mais de 300 ms.
     await page.mouse.move(x + central.width * 0.7, y, { steps: 12 });
     await page.mouse.up();
-    await selected.getByRole("link", { name: "Ver detalhes de Cardápio digital" }).waitFor();
+    await selected.getByRole("link", { name: /Cardápio digital.*Ver detalhes/ }).waitFor();
 
     const next = gallery.getByRole("button", { name: "Próximo item" });
     await next.click();
-    await selected.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+    await selected.getByRole("link", { name: /Criação de sites.*Ver detalhes/ }).waitFor();
     await next.click();
-    await selected.getByRole("link", { name: "Ver detalhes de Tráfego pago" }).waitFor();
+    await selected.getByRole("link", { name: /Tráfego pago.*Ver detalhes/ }).waitFor();
     await next.press("ArrowLeft");
-    await selected.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+    await selected.getByRole("link", { name: /Criação de sites.*Ver detalhes/ }).waitFor();
     await next.press("Home");
-    await selected.getByRole("link", { name: "Ver detalhes de Artes publicitárias" }).waitFor();
+    await selected.getByRole("link", { name: /Artes publicitárias.*Ver detalhes/ }).waitFor();
     await next.press("End");
     await selected
-      .getByRole("link", { name: "Ver detalhes de Cursos e inteligência artificial" })
+      .getByRole("link", { name: /Cursos e inteligência artificial.*Ver detalhes/ })
       .waitFor();
     await gallery.getByRole("button", { name: "Identidade visual" }).click();
-    await selected.getByRole("link", { name: "Ver detalhes de Identidade visual" }).click();
+    await selected.getByRole("link", { name: /Identidade visual.*Ver detalhes/ }).click();
     await page.waitForURL("**/servicos/identidade-visual/");
     await page.getByRole("heading", { name: "Benefícios" }).waitFor();
     assert.match(
@@ -189,7 +222,7 @@ test("gesto tátil seleciona outro card e o menu móvel restaura o foco", async 
   try {
     await page.goto(baseUrl);
     const active = page.locator(".swiper-initialized .swiper-slide-active");
-    const card = active.getByRole("link", { name: "Ver detalhes de Criação de sites" });
+    const card = active.getByRole("link", { name: /Criação de sites.*Ver detalhes/ });
     await card.waitFor();
     const box = await card.boundingBox();
     const client = await page.context().newCDPSession(page);
@@ -205,7 +238,7 @@ test("gesto tátil seleciona outro card e o menu móvel restaura o foco", async 
     }
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 
-    await active.getByRole("link", { name: "Ver detalhes de Tráfego pago" }).waitFor();
+    await active.getByRole("link", { name: /Tráfego pago.*Ver detalhes/ }).waitFor();
 
     const menu = page.getByRole("button", { name: "Abrir menu" });
     await menu.click();
@@ -244,7 +277,7 @@ test("movimento reduzido retira a perspectiva e a transição sem bloquear naveg
     await gallery.getByRole("button", { name: "Cardápio digital" }).click();
     await gallery
       .locator(".swiper-slide-active")
-      .getByRole("link", { name: "Ver detalhes de Cardápio digital" })
+      .getByRole("link", { name: /Cardápio digital.*Ver detalhes/ })
       .waitFor();
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -486,7 +519,7 @@ test("botão flutuante móvel protege os controles do carrossel ao rolar", async
     await next.tap();
     await page
       .locator(".swiper-slide-active")
-      .getByRole("link", { name: "Ver detalhes de Tráfego pago" })
+      .getByRole("link", { name: /Tráfego pago.*Ver detalhes/ })
       .waitFor();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await dock.waitFor();
@@ -514,9 +547,14 @@ test("logotipo carrega sem distorção nas três posições e favicon decodifica
         const dimensions = await mark.evaluate(async (image) => {
           await image.decode();
           const { width, height } = image.getBoundingClientRect();
-          return { natural: [image.naturalWidth, image.naturalHeight], ratio: width / height };
+          return {
+            source: new URL(image.currentSrc).pathname,
+            natural: [image.naturalWidth, image.naturalHeight],
+            ratio: width / height,
+          };
         });
-        assert.deepEqual(dimensions.natural, [1672, 941]);
+        assert.equal(dimensions.source, "/visuals/premium/logo-mj-tecnology.webp");
+        assert.deepEqual(dimensions.natural, [336, 189]);
         assert.ok(Math.abs(dimensions.ratio - 1672 / 941) < 0.01);
       }
 

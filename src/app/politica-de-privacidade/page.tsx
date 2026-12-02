@@ -5,6 +5,7 @@ export const metadata = pageMetadata(
   "/politica-de-privacidade/",
   "Política de privacidade",
   "Informações sobre privacidade, contato externo e links de terceiros.",
+  { index: false },
 );
 
 export default function PrivacyPage() {
@@ -12,6 +13,7 @@ export default function PrivacyPage() {
     <article className="listing-page content-width policy-page">
       <header className="listing-heading">
         <h1>Política de privacidade</h1>
+        <p className="eyebrow">Versão em revisão</p>
         <p className="feature-description">
           Como esta versão do site funciona e o que muda ao acessar um serviço de terceiros.
         </p>

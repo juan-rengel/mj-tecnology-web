@@ -5,6 +5,7 @@ export const metadata = pageMetadata(
   "/informacoes-comerciais/",
   "Informações comerciais",
   "Orçamentos, modelos conceituais e produtos digitais da MJ Tecnology.",
+  { index: false },
 );
 
 export default function CommercialInformationPage() {
@@ -12,6 +13,7 @@ export default function CommercialInformationPage() {
     <article className="listing-page content-width policy-page">
       <header className="listing-heading">
         <h1>Informações comerciais</h1>
+        <p className="eyebrow">Versão em revisão</p>
       </header>
       <section className="detail-panel">
         <h2>Serviços e orçamentos</h2>

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { serviceImages, siteIdentity } from "../src/config/brand.ts";
+import { getQuoteMessage, getWhatsAppUrl } from "../src/config/commercial.ts";
 import { servicePath } from "../src/config/navigation.ts";
 import { services } from "../src/config/services.ts";
 
@@ -177,4 +178,62 @@ test("PNG oficial e favicon mantêm as dimensões, transparência e bytes no bui
     assert.equal(output.readUInt32BE(20), height, file);
     assert.equal(output[25], 6, file);
   }
+});
+
+test("artefato estático contém regras de indexação, 404 e cabeçalhos do Pages", async () => {
+  const [robots, sitemap, missing, headers, policy] = await Promise.all([
+    readExport("robots.txt"),
+    readExport("sitemap.xml"),
+    readExport("404.html"),
+    readExport("_headers"),
+    readExport("politica-de-privacidade/index.html"),
+  ]);
+  assert.match(robots, /Disallow: \//);
+  assert.doesNotMatch(robots, /Sitemap:/);
+  assert.match(sitemap, /<urlset\b/);
+  assert.doesNotMatch(sitemap, /<loc>/);
+  assert.match(missing, /Página não encontrada/);
+  assert.match(missing, /name="robots" content="noindex"/);
+  assert.match(policy, /name="robots" content="noindex, follow"/);
+  assert.match(headers, /X-Content-Type-Options: nosniff/);
+  assert.match(headers, /X-Frame-Options: DENY/);
+  assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
+});
+
+test("os sete serviços exportam o destino oficial com o texto de orçamento de cada um", async () => {
+  for (const service of services) {
+    if (!["startingAt", "quote"].includes(service.pricing.kind)) continue;
+    const html = await readExport(`${servicePath(service.slug).slice(1)}index.html`);
+    const url = getWhatsAppUrl(getQuoteMessage(service));
+    assert.ok(url?.startsWith("https://wa.me/5592984827714?text="));
+    assert.ok(html.includes(`href="${url}"`), service.slug);
+  }
+});
+
+test("páginas têm títulos próprios e a saída exclui arquivos de desenvolvimento", async () => {
+  const urls = [
+    "",
+    "contato/",
+    "servicos/",
+    "portfolio/",
+    "politica-de-privacidade/",
+    "informacoes-comerciais/",
+    ...services.map(({ slug }) => servicePath(slug).slice(1)),
+  ];
+  const titles = new Set();
+  for (const url of urls) {
+    const html = await readExport(`${url}index.html`);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(title && !titles.has(title), url);
+    titles.add(title);
+    assert.match(html, /name="description" content="[^"]+"/, url);
+  }
+
+  const files = await readdir(new URL("../out/", import.meta.url), { recursive: true });
+  assert.ok(
+    files.every(
+      (path) =>
+        !/(^|\/)(\.env|\.git|node_modules|README\.md|package\.json)|\.(?:map|zip)$/.test(path),
+    ),
+  );
 });

@@ -2,8 +2,9 @@ import type { ServiceSlug } from "./services.ts";
 
 type LocalImage = { src: `/${string}`; width: number; height: number };
 
-export const officialLogo: LocalImage | null = {
+export const officialLogo: (LocalImage & { webp: `/${string}.webp` }) | null = {
   src: "/visuals/premium/logo-mj-tecnology.png",
+  webp: "/visuals/premium/logo-mj-tecnology.webp",
   width: 1672,
   height: 941,
 };

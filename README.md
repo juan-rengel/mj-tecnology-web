@@ -37,20 +37,27 @@ pnpm build
 pnpm test:browser
 ```
 
-Use `PLAYWRIGHT_CHROMIUM_EXECUTABLE` se preferir um Chromium já instalado. Defina `MJ_SCREENSHOTS` para capturar PNGs em um diretório fora do repositório. A suíte cobre oito larguras de tela, gestos, teclado, controles do carrossel, menu móvel e movimento reduzido.
+Use `PLAYWRIGHT_CHROMIUM_EXECUTABLE` se preferir um Chromium já instalado. Defina `MJ_SCREENSHOTS` para capturar PNGs em um diretório fora do repositório. A suíte cobre oito larguras de tela, gestos, teclado, controles do carrossel, menu móvel e movimento reduzido. Opcionalmente, aponte `MJ_AXE_SCRIPT` para um arquivo local `axe.min.js` para executar a auditoria automatizada nas larguras mobile, tablet e desktop.
 
 ## Cloudflare Pages
 
-Em uma etapa futura, configure o Pages com Node.js 24, pnpm 11.25.0, comando de build `pnpm build` e diretório de saída `out`. O perfil de exportação estática do Next.js gera HTML com `index.html` por rota, página 404 e assets em `out/_next/static/`. As imagens usam a opção `unoptimized` para dispensar o otimizador em tempo de execução. A aplicação pode ser servida por hospedagem estática sem um servidor Next.js.
+A publicação oficial depende de autorização posterior, do domínio HTTPS confirmado e da revisão das páginas de privacidade e informações comerciais.
 
-## Aprovações pendentes
+1. Após autorização, envie a branch revisada ao GitHub. No Cloudflare Pages, crie um projeto conectado a `juan-rengel/mj-tecnology-web`. Escolha como branch de produção a referência aprovada para publicação.
+2. Selecione **Next.js (Static HTML Export)**. Use a raiz do repositório, o comando `pnpm build` e a saída `out`.
+3. Na imagem de build v3, configure `NODE_VERSION=24.22.3` e `PNPM_VERSION=11.25.0`. Mantenha a instalação de dependências do Pages habilitada. A versão de Node também está fixada em `.node-version`, e o pnpm em `package.json`.
+4. Configure `SITE_ORIGIN` no build de produção com somente a origem HTTPS oficial. Associe o domínio em **Custom domains**. Um build sem essa configuração gera sitemap vazio, evita a indexação via `robots.txt` e mantém o Open Graph com caminho local.
+5. Após o deploy autorizado, abra diretamente uma página de serviço e uma URL inexistente. Confirme HTTP 404, navegação interna e botões de orçamento. Confira ainda `robots.txt`, `sitemap.xml`, favicon, canônicas, Open Graph e cabeçalhos no domínio final.
 
-- Identidade tipográfica provisória da MJ Tecnology e nome MJ Academy.
-- Nove imagens definitivas para os cards e detalhes, incluindo mockup comercial aprovado do NEXORA e imagem oficial do primeiro curso. Os arquivos SVG existentes são composições originais de referência.
-- Revisão do escopo comercial dos serviços e modelos conceituais.
-- Canal oficial de atendimento. O Sistema IAs exibe a oferta de acesso por um ano. A descrição, a imagem e o preço continuam fora da vitrine.
+A exportação usa HTML por rota, `404.html` e assets estáticos. Os arquivos `__next.*.txt` e `index.txt` fazem parte da navegação do App Router. O arquivo `public/_headers` é copiado para `out/_headers` e lido pelo Pages. Node e pnpm são usados no build. A hospedagem usa apenas os arquivos em `out`.
 
-O COMANDO 003 aguarda autorização.
+[Guia de exportação estática](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/) · [Imagem de build](https://developers.cloudflare.com/pages/configuration/build-image/) · [Cabeçalhos do Pages](https://developers.cloudflare.com/pages/configuration/headers/)
+
+## Pendências de produção
+
+- **Domínio oficial.** Configure a origem HTTPS para habilitar indexação, sitemap e URLs absolutas de compartilhamento.
+- **Privacidade e identificação comercial.** Confirme identificação e contato do controlador, canal para direitos dos titulares, finalidades, duração e compartilhamentos de dados efetivos. Confirme os dados de identificação do fornecedor aplicáveis, como nome empresarial, cadastro e endereços físico e eletrônico, conforme a operação. As duas páginas estão identificadas como versões em revisão e permanecem fora do sitemap e com `noindex` até a aprovação do conteúdo. [LGPD, art. 9º](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html) · [Decreto 7.962/2013, art. 2º](https://legis.senado.gov.br/norma/413161/publicacao/15762397)
+- **Opcionais.** Instagram, TikTok, YouTube e e-mail comercial permanecem ocultos. O Sistema IAs exibe a oferta de um ano. O preço é consultado na Kiwify.
 
 ## Revisão da dependência Lucide
 
@@ -60,8 +67,8 @@ A versão ainda estava abaixo da janela padrão de 24 horas do pnpm. Como a fund
 
 ## Configuração comercial e publicação
 
-- Em `src/config/brand.ts`, o PNG oficial de 1672 × 941 vem do commit `a186cf4`. O favicon transparente de 64 × 64 usa o recorte do símbolo MJ. Para substituir um WebP de 1600 × 900, atualize o arquivo em `public/visuals/premium/` e confirme o caminho do slug em `serviceImages`. O componente carrega o SVG se o WebP falhar.
-- Configure `siteIdentity.origin` com a origem HTTPS oficial e `siteIdentity.socialImage` com imagem, texto alternativo e dimensões. As páginas têm títulos e descrições próprios. A origem confirma os endereços canônicos. A imagem de compartilhamento já consta nos metadados com caminho relativo. Configure a origem oficial para o build gerar URLs absolutas para os leitores de compartilhamento, junto com os endereços canônicos.
+- Em `src/config/brand.ts`, o PNG oficial de 1672 × 941 vem do commit `a186cf4`. O cabeçalho usa um WebP de 336 × 189 com o PNG oficial como fallback. O favicon transparente de 64 × 64 usa o recorte do símbolo MJ. Para substituir um WebP de 1600 × 900, atualize o arquivo em `public/visuals/premium/` e confirme o caminho do slug em `serviceImages`. O componente carrega o SVG se o WebP falhar.
+- A imagem, o texto alternativo e as dimensões de compartilhamento ficam em `siteIdentity.socialImage`. As páginas têm títulos e descrições próprios. A origem confirma os endereços canônicos. A imagem de compartilhamento já consta nos metadados com caminho relativo. Defina `SITE_ORIGIN` no build para gerar URLs absolutas de compartilhamento e endereços canônicos.
 - Em `src/config/integrations.ts`, inclua apenas o endereço oficial do WhatsApp Business (`wa.me` ou `api.whatsapp.com/send`), os perfis oficiais, a apresentação aprovada do NEXORA e os links da Kiwify aprovados. Os links do site só aparecem quando têm destinos compatíveis. Rastreamento continua desativado.
 - Em `src/config/academy.ts`, confirme identificação do produtor, tipo de produto, descrição, imagem e eventual preço. Altere o estado do produto para `published` após aprovação. Associe a página de vendas a `affiliateUrl` e o checkout a `checkoutUrl`. Registre os dois endereços aprovados em `kiwifyAffiliateLinks`, mantendo o parâmetro `afid` de cada link.
 - Revise as páginas de privacidade e informações comerciais com a identificação jurídica, dados aplicáveis de registro, canal oficial de atendimento e contato de privacidade confirmados. Valide os detalhes do provedor de hospedagem, o tratamento efetivo de dados e as condições comerciais antes de publicar.
