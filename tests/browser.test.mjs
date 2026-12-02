@@ -600,38 +600,44 @@ test("Identidade visual abre no primeiro clique ou toque do card lateral", async
       await page.goto(baseUrl);
       const gallery = page.getByRole("region", { name: "Explore o catálogo" });
       async function visibleIdentityCard() {
+        await gallery.locator(".swiper-initialized").waitFor();
         await gallery.getByRole("button", { name: "Artes publicitárias" }).click();
         await gallery
           .locator(".swiper-slide-active")
           .getByRole("link", { name: /Artes publicitárias/ })
           .waitFor();
-        await page.waitForFunction(() => !document.querySelector(".swiper").swiper.animating);
 
         const side = gallery.locator(".swiper-slide-next .service-card");
-        const point = await side.evaluate((element) => {
-          const rect = element.getBoundingClientRect();
-          const left = Math.max(6, rect.left + 6);
-          const right = Math.min(innerWidth - 6, rect.right - 6);
-          // Escolhe uma área interna do card projetado, longe de bordas e cantos.
-          for (const fraction of [0.5, 0.35, 0.65, 0.25, 0.75]) {
-            const y = Math.round(rect.top + rect.height * fraction);
-            for (let x = Math.ceil(left); x <= right; x += 3) {
-              const inside = [
-                [x, y],
-                [x - 4, y],
-                [x + 4, y],
-                [x, y - 4],
-                [x, y + 4],
-              ];
-              if (inside.every(([px, py]) => element.contains(document.elementFromPoint(px, py)))) {
-                return { x, y };
+        const point = await page.waitForFunction(
+          (element) => {
+            if (element.closest(".swiper").swiper.animating) return null;
+            const rect = element.getBoundingClientRect();
+            const left = Math.max(6, rect.left + 6);
+            const right = Math.min(innerWidth - 6, rect.right - 6);
+            // Escolhe uma área interna do card projetado, longe de bordas e cantos.
+            for (const fraction of [0.5, 0.35, 0.65, 0.25, 0.75]) {
+              const y = Math.round(rect.top + rect.height * fraction);
+              for (let x = Math.ceil(left); x <= right; x += 3) {
+                const inside = [
+                  [x, y],
+                  [x - 4, y],
+                  [x + 4, y],
+                  [x, y - 4],
+                  [x, y + 4],
+                ];
+                if (
+                  inside.every(([px, py]) => element.contains(document.elementFromPoint(px, py)))
+                ) {
+                  return { x, y };
+                }
               }
             }
-          }
-          return null;
-        });
-        assert.ok(point, `o card lateral está visível e recebe o ponteiro em ${width}px`);
-        return point;
+            return null;
+          },
+          await side.elementHandle(),
+          { timeout: 5000 },
+        );
+        return point.jsonValue();
       }
 
       const point = await visibleIdentityCard();
@@ -649,12 +655,21 @@ test("Identidade visual abre no primeiro clique ou toque do card lateral", async
       const selected = gallery.locator(".swiper-slide-active");
       await selected.getByRole("link", { name: /Identidade visual/ }).waitFor();
       await page.waitForFunction(() => !document.querySelector(".swiper").swiper.animating);
-      const artwork = await selected.locator(".service-card-art").boundingBox();
-      const start = {
-        x: Math.round(artwork.x + artwork.width * 0.75),
-        y: Math.round(artwork.y + artwork.height / 2),
-      };
-      const distance = Math.round(artwork.width * 0.7);
+      const artwork = selected.locator(".service-card-art");
+      await artwork.scrollIntoViewIfNeeded();
+      const gesture = await page.waitForFunction(
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          const x = Math.round(rect.x + rect.width * 0.75);
+          const y = Math.round(rect.y + rect.height / 2);
+          return element.contains(document.elementFromPoint(x, y))
+            ? { start: { x, y }, distance: Math.round(rect.width * 0.7) }
+            : null;
+        },
+        await artwork.elementHandle(),
+        { timeout: 5000 },
+      );
+      const { start, distance } = await gesture.jsonValue();
       if (width < 768) {
         const client = await page.context().newCDPSession(page);
         await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
