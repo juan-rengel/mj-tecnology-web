@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPricing, services } from "../../../config/services";
+import { AcademyShowcase } from "../../../components/academy-showcase";
+import { NexoraPresentation } from "../../../components/nexora-presentation";
+import { ServiceDetails } from "../../../components/service-details";
+import { getServiceContent } from "../../../config/service-content";
+import { services } from "../../../config/services";
 
 type ServicePageProps = { params: Promise<{ slug: string }> };
 
@@ -19,20 +22,17 @@ async function getService(params: ServicePageProps["params"]) {
 }
 
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
-  const { name } = await getService(params);
-  return { title: name };
+  const { name, slug } = await getService(params);
+  return {
+    title: slug === "cursos-e-inteligencia-artificial" ? "MJ Academy" : name,
+    description: getServiceContent(slug).description,
+  };
 }
 
 export default async function ServicePage({ params }: ServicePageProps) {
-  const { name, pricing } = await getService(params);
+  const service = await getService(params);
 
-  return (
-    <>
-      <h1 className="text-3xl font-semibold">{name}</h1>
-      <p className="mt-2 text-brand-silver">{formatPricing(pricing)}</p>
-      <Link className="mt-4 inline-block underline underline-offset-4" href="/servicos/">
-        Voltar ao catálogo
-      </Link>
-    </>
-  );
+  if (service.slug === "nexora") return <NexoraPresentation />;
+  if (service.slug === "cursos-e-inteligencia-artificial") return <AcademyShowcase />;
+  return <ServiceDetails service={service} />;
 }

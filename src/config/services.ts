@@ -60,3 +60,6 @@ export function formatPricing(pricing: Pricing): string {
       return "Produtos afiliados";
   }
 }
+
+export type CatalogService = (typeof services)[number];
+export type ServiceSlug = CatalogService["slug"];

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+<defs>
+  <radialGradient id="bg" cx=".55" cy=".36" r=".73"><stop stop-color="#30486b"/><stop offset="1" stop-color="#080c15"/></radialGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b2c9ee"/><stop offset=".4" stop-color="#30486b"/><stop offset="1" stop-color="#0c1324"/></linearGradient>
+  <linearGradient id="bright" x1="0" y1="0" x2=".88" y2="1"><stop stop-color="#f4f7ff"/><stop offset=".36" stop-color="#b2c9ee"/><stop offset="1" stop-color="#30486b"/></linearGradient>
+  <radialGradient id="sphere" cx=".34" cy=".25" r=".74"><stop stop-color="#eef7ff"/><stop offset=".21" stop-color="#b2c9ee"/><stop offset=".66" stop-color="#30486b"/><stop offset="1" stop-color="#080d20"/></radialGradient>
+  <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="#b2c9ee" stroke-opacity=".13"/></pattern>
+  <filter id="shadow" x="-.4" y="-.5" width="1.8" height="2"><feDropShadow dx="0" dy="24" stdDeviation="25" flood-color="#02040b" flood-opacity=".66"/></filter>
+</defs>
+<rect width="800" height="520" fill="url(#bg)"/>
+<rect x="20" y="20" width="760" height="480" fill="url(#grid)"/>
+<path d="M38 73V38h35m654 0h35v35M38 447v35h35m654 0h35v-35" stroke="#b2c9ee" stroke-opacity=".4"/>
+<ellipse cx="405" cy="452" rx="288" ry="26" fill="#02050e" opacity=".41"/>
+
+<g transform="translate(118 85) rotate(-9 207 150)" filter="url(#shadow)">
+ <rect width="414" height="292" rx="16" fill="#a9b9d3" stroke="#e3edff"/>
+ <path d="M0 236h414v40q0 16-16 16H16q-16 0-16-16Z" fill="#293b58"/>
+ <path d="m207 43 75 50v83l-75 46-75-46V93Zm0 30-48 32v56l48 30 48-30v-56Z" fill="#253450" fill-rule="evenodd"/>
+ <path d="m207 96 31 19v35l-31 20-31-20v-35Z" fill="#f6f9ff"/>
+</g>
+<g transform="translate(444 164) rotate(15 116 124)" filter="url(#shadow)">
+ <rect width="222" height="240" rx="15" fill="#17253e" stroke="#a7b8d7"/>
+ <rect x="20" y="25" width="182" height="50" rx="4" fill="#d8e3f7"/>
+ <rect x="20" y="94" width="182" height="50" rx="4" fill="#89a5d1"/>
+ <rect x="20" y="163" width="182" height="52" rx="4" fill="url(#metal)"/>
+</g>
+
+</svg>

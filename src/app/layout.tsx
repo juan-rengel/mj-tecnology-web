@@ -12,16 +12,20 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body className="mx-auto max-w-3xl px-4 py-6">
-        <a className="sr-only focus:not-sr-only" href="#conteudo">
+      <body>
+        <a className="skip-link" href="#conteudo">
           Ir para o conteúdo
         </a>
-        <header className="mb-8 border-b border-brand-silver/30 pb-4">
-          <SiteNavigation />
-        </header>
+        <SiteNavigation />
         <main id="conteudo" tabIndex={-1}>
           {children}
         </main>
+        <footer className="site-footer">
+          <div className="content-width">
+            <span>MJ Tecnology</span>
+            <span>Tecnologia, design e marketing digital.</span>
+          </div>
+        </footer>
       </body>
     </html>
   );

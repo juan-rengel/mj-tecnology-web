@@ -23,7 +23,8 @@ test("a exportação inclui início, catálogo, detalhes e página 404 em portug
     const path = servicePath(slug);
     assert.ok(catalog.includes(`href="${path}"`), path);
     const detail = await readExport(`${path.slice(1)}index.html`);
-    assert.ok(detail.includes(`${name}</h1>`), path);
+    const heading = slug === "cursos-e-inteligencia-artificial" ? "MJ Academy" : name;
+    assert.ok(detail.includes(`${heading}</h1>`), path);
   }
 });
 
@@ -37,4 +38,60 @@ test("o HTML exportado referencia CSS e JavaScript locais existentes", async () 
   assert.ok(assets.some((path) => path.endsWith(".js")));
 
   await Promise.all(assets.map((path) => access(new URL(`../out${path}`, import.meta.url))));
+});
+
+test("o catálogo exibe as categorias e referencia nove ilustrações locais", async () => {
+  const catalog = await readExport("servicos/index.html");
+
+  for (const { slug } of services) {
+    const image = `visuals/${slug}.svg`;
+    assert.ok(catalog.includes(`src="/${image}"`), slug);
+    assert.match(await readExport(image), /<svg\b/);
+  }
+
+  assert.match(catalog, /Sistema próprio/);
+  assert.match(catalog, /Produtos digitais/);
+});
+
+test("o detalhe comercial exibe benefício, modelo conceitual e rota de atendimento", async () => {
+  const [service, contact] = await Promise.all([
+    readExport("servicos/criacao-de-sites/index.html"),
+    readExport("contato/index.html"),
+  ]);
+  for (const text of [
+    "Benefícios",
+    "Modelos ilustrativos",
+    "Exemplos conceituais",
+    "Como funciona o orçamento",
+    "497,00",
+  ]) {
+    assert.ok(service.includes(text), text);
+  }
+  assert.ok(service.includes('href="/contato/"'));
+  assert.match(contact, /assim que estiver disponível/);
+});
+
+test("NEXORA descreve módulos previstos e a Academy exibe o curso sem oferta ativa", async () => {
+  const [nexora, academy] = await Promise.all([
+    readExport("servicos/nexora/index.html"),
+    readExport("servicos/cursos-e-inteligencia-artificial/index.html"),
+  ]);
+  for (const text of [
+    "Módulos previstos",
+    "Sistema de vendas",
+    "PDV",
+    "Produtos e estoque",
+    "Caixa",
+    "Pedidos",
+    "Entregas",
+    "Gestão empresarial",
+    "Desenvolvido por MJ Tecnology.",
+  ]) {
+    assert.ok(nexora.includes(text), text);
+  }
+  assert.match(academy, /Sistema IAs — Domine a Inteligência Artificial/);
+  assert.match(academy, /Produto previsto/);
+  assert.match(academy, /poderá receber comissão/);
+  assert.match(academy, /externamente pela Kiwify/);
+  assert.doesNotMatch(academy, /Ver oferta na Kiwify/);
 });

@@ -1,0 +1,245 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { join, resolve, sep } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const output = fileURLToPath(new URL("../out", import.meta.url));
+const evidence = process.env.MJ_SCREENSHOTS;
+const widths = [320, 360, 390, 430, 768, 1024, 1440, 1920];
+const pages = [
+  ["/", "inicio"],
+  ["/servicos/", "catalogo"],
+  ["/servicos/criacao-de-sites/", "servico"],
+  ["/servicos/nexora/", "nexora"],
+  ["/servicos/cursos-e-inteligencia-artificial/", "academy"],
+  ["/contato/", "contato"],
+];
+const contentTypes = {
+  html: "text/html; charset=utf-8",
+  txt: "text/plain; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  svg: "image/svg+xml",
+  woff2: "font/woff2",
+};
+
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const path = resolve(output, `.${pathname}${pathname.endsWith("/") ? "index.html" : ""}`);
+    if (!path.startsWith(output + sep)) {
+      response.writeHead(404).end();
+      return;
+    }
+
+    const body = await readFile(path);
+    const extension = path.split(".").at(-1);
+    response
+      .writeHead(200, { "Content-Type": contentTypes[extension] ?? "application/octet-stream" })
+      .end(body);
+  } catch {
+    response
+      .writeHead(404, { "Content-Type": contentTypes.html })
+      .end(await readFile(join(output, "404.html")));
+  }
+});
+
+let browser;
+let baseUrl;
+
+before(async () => {
+  await readFile(join(output, "index.html"));
+  if (evidence) await mkdir(evidence, { recursive: true });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  });
+});
+
+after(async () => {
+  await browser?.close();
+  if (server.listening) await new Promise((done) => server.close(done));
+});
+
+for (const width of widths) {
+  test(`exportação responsiva em ${width}px`, async () => {
+    const page = await browser.newPage({
+      viewport: { width, height: width < 768 ? 844 : 900 },
+      hasTouch: width < 768,
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    try {
+      for (const [path, name] of pages) {
+        const response = await page.goto(baseUrl + path);
+        assert.equal(response.status(), 200, path);
+        await page.locator("h1").waitFor();
+
+        const noOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        );
+        assert.ok(noOverflow, `${path} excedeu ${width}px`);
+
+        if (path === "/") {
+          const active = page.locator(".swiper-initialized .swiper-slide-active");
+          await active.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+          const bounds = await active.boundingBox();
+          assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, "card central visível");
+        }
+
+        if (evidence && (width === 390 || width === 1440) && name !== "contato") {
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await Promise.all(
+              [...document.images]
+                .filter((image) => image.complete || image.loading === "eager")
+                .map((image) => image.decode().catch(() => {})),
+            );
+          });
+          const device = width === 390 ? "mobile" : "desktop";
+          await page.screenshot({
+            path: join(evidence, `${name}-${device}.png`),
+            fullPage: true,
+            animations: "disabled",
+          });
+          if (name === "inicio") {
+            const gallery = page.locator(".service-gallery");
+            await gallery.screenshot({
+              path: join(evidence, `carrossel-${device}.png`),
+              animations: "disabled",
+            });
+          }
+        }
+      }
+
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test("carrossel responde a setas, teclado e indicadores, e abre detalhes", async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  try {
+    await page.goto(baseUrl);
+    const gallery = page.getByRole("region", { name: "Explore o catálogo" });
+    const selected = gallery.locator(".swiper-slide-active");
+    await selected.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+
+    const sideTransform = await gallery
+      .locator(".swiper-slide-next")
+      .evaluate((slide) => getComputedStyle(slide).transform);
+    assert.notEqual(sideTransform, "none");
+
+    const central = await selected.boundingBox();
+    const x = Math.round(central.x + central.width * 0.3);
+    const y = Math.round(central.y + central.height / 2);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 220, y, { steps: 12 });
+    await page.mouse.up();
+    await selected.getByRole("link", { name: "Ver detalhes de Cardápio digital" }).waitFor();
+
+    const next = gallery.getByRole("button", { name: "Próximo item" });
+    await next.click();
+    await selected.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+    await next.click();
+    await selected.getByRole("link", { name: "Ver detalhes de Tráfego pago" }).waitFor();
+    await next.press("ArrowLeft");
+    await selected.getByRole("link", { name: "Ver detalhes de Criação de sites" }).waitFor();
+    await next.press("Home");
+    await selected.getByRole("link", { name: "Ver detalhes de Artes publicitárias" }).waitFor();
+    await next.press("End");
+    await selected
+      .getByRole("link", { name: "Ver detalhes de Cursos e inteligência artificial" })
+      .waitFor();
+    await gallery.getByRole("button", { name: "Identidade visual" }).click();
+    await selected.getByRole("link", { name: "Ver detalhes de Identidade visual" }).click();
+    await page.waitForURL("**/servicos/identidade-visual/");
+    await page.getByRole("heading", { name: "Benefícios" }).waitFor();
+    await page.getByRole("link", { name: "Consultar orçamento" }).click();
+    await page.waitForURL("**/contato/");
+    await page.getByRole("heading", { name: "Vamos falar sobre seu projeto." }).waitFor();
+  } finally {
+    await page.close();
+  }
+});
+
+test("gesto tátil seleciona outro card e o menu móvel restaura o foco", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  try {
+    await page.goto(baseUrl);
+    const active = page.locator(".swiper-initialized .swiper-slide-active");
+    const card = active.getByRole("link", { name: "Ver detalhes de Criação de sites" });
+    await card.waitFor();
+    const box = await card.boundingBox();
+    const client = await page.context().newCDPSession(page);
+    const y = Math.round(box.y + box.height / 2);
+    const x = Math.round(box.x + box.width * 0.75);
+
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let offset = 18; offset <= 180; offset += 18) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x - offset, y }],
+      });
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+    await active.getByRole("link", { name: "Ver detalhes de Tráfego pago" }).waitFor();
+
+    const menu = page.getByRole("button", { name: "Abrir menu" });
+    await menu.click();
+    const projects = page.getByRole("link", { name: "Projetos próprios" });
+    await projects.focus();
+    await projects.press("Escape");
+    assert.ok(await menu.evaluate((element) => element === document.activeElement));
+    await menu.press("Enter");
+    await projects.click();
+    await page.waitForURL("**/servicos/nexora/");
+    await page.getByRole("heading", { name: "Módulos previstos" }).waitFor();
+    assert.ok(await menu.isVisible());
+  } finally {
+    await page.close();
+  }
+});
+
+test("movimento reduzido retira a perspectiva e a transição sem bloquear navegação", async () => {
+  const page = await browser.newPage({
+    reducedMotion: "reduce",
+    viewport: { width: 390, height: 844 },
+  });
+
+  try {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(baseUrl);
+    const gallery = page.locator(".service-gallery[data-reduced-motion=true]");
+    await gallery.waitFor();
+    const styles = await page.evaluate(() => ({
+      slide: getComputedStyle(document.querySelector(".swiper-slide-next")).transform,
+      track: getComputedStyle(document.querySelector(".swiper-wrapper")).transitionDuration,
+      page: getComputedStyle(document.querySelector(".page-enter")).animationName,
+    }));
+    assert.deepEqual(styles, { slide: "none", track: "0s", page: "none" });
+    await gallery.getByRole("button", { name: "Cardápio digital" }).click();
+    await gallery
+      .locator(".swiper-slide-active")
+      .getByRole("link", { name: "Ver detalhes de Cardápio digital" })
+      .waitFor();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.locator(".service-gallery[data-reduced-motion=false]").waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

@@ -16,7 +16,8 @@
     "test:export": "node --test tests/*.export.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build && pnpm test:export"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm format:check && pnpm build && pnpm test:export",
+    "test:browser": "node --test tests/browser.test.mjs"
   },
   "dependencies": {
     "lucide-react": "1.84.0",
@@ -33,6 +34,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
+    "playwright": "1.62.1",
     "prettier": "3.10.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"

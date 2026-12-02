@@ -1,0 +1,67 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { getOfferLabel, getServiceContent } from "../config/service-content";
+import { servicePath } from "../config/navigation";
+import type { CatalogService } from "../config/services";
+
+type ServiceCardProps = {
+  service: CatalogService;
+  active?: boolean;
+  priority?: boolean;
+  heading?: "h2" | "h3";
+  onSelect?: () => void;
+};
+
+export function ServiceCard({
+  service,
+  active = true,
+  priority = false,
+  heading: Heading = "h3",
+  onSelect,
+}: ServiceCardProps) {
+  const { image, category } = getServiceContent(service.slug);
+  const offer = getOfferLabel(service);
+  const art = (
+    <div className="service-card-art">
+      <Image src={image} alt="" width={800} height={520} loading={priority ? "eager" : "lazy"} />
+    </div>
+  );
+  const details = (
+    <div className="service-card-body">
+      <p className="card-category">{category}</p>
+      <Heading className="card-heading">{service.name}</Heading>
+      {category !== offer && <p className="card-price">{offer}</p>}
+      <span className="card-action">
+        Ver detalhes <ArrowUpRight size={16} aria-hidden="true" />
+      </span>
+    </div>
+  );
+
+  if (active) {
+    return (
+      <Link
+        className="service-card"
+        href={servicePath(service.slug)}
+        aria-label={`Ver detalhes de ${service.name}`}
+      >
+        {art}
+        {details}
+      </Link>
+    );
+  }
+
+  return (
+    <article className="service-card">
+      {art}
+      {details}
+      <button
+        type="button"
+        className="slide-select"
+        tabIndex={-1}
+        aria-label={`Selecionar ${service.name}`}
+        onClick={onSelect}
+      />
+    </article>
+  );
+}
