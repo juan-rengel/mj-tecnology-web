@@ -66,7 +66,7 @@ test("redes e links afiliados exigem destinos HTTPS apropriados", () => {
 
 test("a oferta não divulga preço e os recursos provisórios permanecem sem dados inventados", () => {
   assert.ok(academyProducts.every((product) => product.price === null));
-  assert.equal(officialLogo, null);
+  assert.equal(officialLogo?.src, "/visuals/premium/logo-mj-tecnology.png");
   assert.equal(siteIdentity.origin, null);
   assert.equal(siteIdentity.socialImage?.src, "/visuals/premium/compartilhamento.webp");
   for (const { slug } of services) {

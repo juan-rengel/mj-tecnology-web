@@ -137,10 +137,14 @@ test("os dez WebP chegam à exportação sem alteração de bytes", async () => 
   }
 });
 
-test("exportação usa a marca tipográfica enquanto o PNG oficial estiver indisponível", async () => {
+test("exportação usa o logotipo oficial no cabeçalho, rodapé e menu mobile", async () => {
   const home = await readExport("index.html");
-  assert.equal([...home.matchAll(/class="wordmark-initials">MJ<\/span>/g)].length, 2);
-  assert.doesNotMatch(home, /src="[^"]*logo-mj-tecnology\.png"|rel="icon"/);
+  assert.equal(
+    [...home.matchAll(/<img[^>]*src="\/visuals\/premium\/logo-mj-tecnology\.png"[^>]*>/g)].length,
+    3,
+  );
+  assert.doesNotMatch(home, /class="wordmark-initials"/);
+  assert.match(home, /rel="icon" href="\/favicon-mj\.png"/);
 });
 
 test("contato e rodapé exportam o Facebook oficial com abertura protegida", async () => {
@@ -156,4 +160,21 @@ test("contato e rodapé exportam o Facebook oficial com abertura protegida", asy
     contact,
     /href="(?:https:\/\/(?:www\.)?(?:instagram|tiktok|youtube)\.com|mailto:)/,
   );
+});
+
+test("PNG oficial e favicon mantêm as dimensões, transparência e bytes no build", async () => {
+  for (const [file, width, height] of [
+    ["visuals/premium/logo-mj-tecnology.png", 1672, 941],
+    ["favicon-mj.png", 64, 64],
+  ]) {
+    const [source, output] = await Promise.all([
+      readFile(new URL(`../public/${file}`, import.meta.url)),
+      readFile(new URL(`../out/${file}`, import.meta.url)),
+    ]);
+    assert.ok(output.equals(source), file);
+    assert.equal(output.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", file);
+    assert.equal(output.readUInt32BE(16), width, file);
+    assert.equal(output.readUInt32BE(20), height, file);
+    assert.equal(output[25], 6, file);
+  }
 });

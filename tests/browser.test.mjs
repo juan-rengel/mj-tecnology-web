@@ -26,6 +26,7 @@ const contentTypes = {
   js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8",
   svg: "image/svg+xml",
+  png: "image/png",
   webp: "image/webp",
   woff2: "font/woff2",
 };
@@ -491,5 +492,45 @@ test("botão flutuante móvel protege os controles do carrossel ao rolar", async
     await dock.waitFor();
   } finally {
     await page.close();
+  }
+});
+
+test("logotipo carrega sem distorção nas três posições e favicon decodifica", async () => {
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(baseUrl);
+      const marks = ["header .site-header-inner > a img", "footer .wordmark img"];
+      if (width === 390) {
+        await page.getByRole("button", { name: "Abrir menu" }).click();
+        marks.push(".mobile-menu-brand img");
+      } else {
+        assert.equal(await page.locator(".mobile-menu-brand").isVisible(), false);
+      }
+
+      for (const selector of marks) {
+        const mark = page.locator(selector);
+        await mark.scrollIntoViewIfNeeded();
+        const dimensions = await mark.evaluate(async (image) => {
+          await image.decode();
+          const { width, height } = image.getBoundingClientRect();
+          return { natural: [image.naturalWidth, image.naturalHeight], ratio: width / height };
+        });
+        assert.deepEqual(dimensions.natural, [1672, 941]);
+        assert.ok(Math.abs(dimensions.ratio - 1672 / 941) < 0.01);
+      }
+
+      assert.deepEqual(
+        await page.evaluate(async () => {
+          const image = new Image();
+          image.src = document.querySelector('link[rel="icon"]').href;
+          await image.decode();
+          return [image.naturalWidth, image.naturalHeight];
+        }),
+        [64, 64],
+      );
+    } finally {
+      await page.close();
+    }
   }
 });
