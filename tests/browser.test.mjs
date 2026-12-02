@@ -96,7 +96,7 @@ for (const width of widths) {
           assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, "card central visível");
         }
 
-        if (evidence && (width === 390 || width === 1440) && name !== "contato") {
+        if (evidence && (width === 390 || width === 1440)) {
           await page.evaluate(async () => {
             await document.fonts.ready;
             const images = [...document.images].filter((image) => image.getClientRects().length);
@@ -167,7 +167,14 @@ test("carrossel responde a setas, teclado e indicadores, e abre detalhes", async
     await selected.getByRole("link", { name: "Ver detalhes de Identidade visual" }).click();
     await page.waitForURL("**/servicos/identidade-visual/");
     await page.getByRole("heading", { name: "Benefícios" }).waitFor();
-    await page.getByRole("link", { name: "Consultar orçamento" }).click();
+    assert.match(
+      await page.getByRole("link", { name: "Consultar orçamento" }).getAttribute("href"),
+      /^https:\/\/wa\.me\/5592984827714\?text=/,
+    );
+    await page
+      .getByRole("navigation", { name: "Navegação principal" })
+      .getByRole("link", { name: "Contato" })
+      .click();
     await page.waitForURL("**/contato/");
     await page.getByRole("heading", { name: "Vamos falar sobre seu projeto." }).waitFor();
   } finally {
@@ -285,10 +292,11 @@ test("detalhe exibe mensagem de orçamento e Academy abre a oferta confirmada", 
     const summary = page.getByText("Mensagem sugerida para orçamento");
     await summary.press("Enter");
     await page.getByText(/Gostaria de solicitar um orçamento para Criação de sites/).waitFor();
-    assert.equal(
+    const quote = new URL(
       await page.getByRole("link", { name: "Consultar orçamento" }).getAttribute("href"),
-      "/contato/",
     );
+    assert.equal(quote.origin + quote.pathname, "https://wa.me/5592984827714");
+    assert.match(quote.searchParams.get("text"), /orçamento para Criação de sites/);
 
     await page.goto(`${baseUrl}/servicos/cursos-e-inteligencia-artificial/`);
     const product = page.locator(".academy-product");
@@ -415,6 +423,72 @@ test("falha no download do WebP aciona o SVG local com o quadro preservado", asy
       return rect.width / rect.height;
     });
     assert.ok(Math.abs(ratio - 16 / 9) < 0.01);
+  } finally {
+    await page.close();
+  }
+});
+
+test("WhatsApp e Facebook oficiais funcionam no desktop e no mobile", async () => {
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 768 });
+    try {
+      await page.goto(`${baseUrl}/contato/`);
+      const whatsapp = page.getByRole("link", { name: "Falar pelo WhatsApp", exact: true });
+      assert.equal(await whatsapp.getAttribute("href"), "https://wa.me/5592984827714");
+      const facebook = page.locator("main").getByRole("link", { name: "Facebook", exact: true });
+      assert.equal(await facebook.locator("svg").count(), 1);
+      assert.equal(
+        await facebook.getAttribute("href"),
+        "https://www.facebook.com/profile.php?id=61597172218022",
+      );
+      assert.equal(await facebook.getAttribute("target"), "_blank");
+      assert.equal(await facebook.getAttribute("rel"), "noopener noreferrer");
+      await page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: "Facebook", exact: true })
+        .waitFor();
+
+      await page.goto(`${baseUrl}/servicos/edicao-de-videos/`);
+      const float = page.locator(".whatsapp-float");
+      const quote = page.getByRole("link", { name: "Consultar orçamento" });
+      const href = await quote.getAttribute("href");
+      assert.equal(await float.getAttribute("href"), href);
+      assert.match(new URL(href).searchParams.get("text"), /orçamento para Edição de vídeos/);
+      // A navegação é simulada localmente e não inicia uma conversa real.
+      await page.route(
+        (url) => url.href === href,
+        (route) => route.fulfill({ body: "WhatsApp de teste" }),
+      );
+      await quote.click();
+      await page.waitForURL(href);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+test("botão flutuante móvel protege os controles do carrossel ao rolar", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 680 }, hasTouch: true });
+
+  try {
+    await page.goto(baseUrl);
+    await page.locator(".swiper-initialized").waitFor();
+    const dock = page.locator(".whatsapp-float");
+    await page.evaluate(() => {
+      const control = document.querySelector(".gallery-controls").getBoundingClientRect();
+      const button = document.querySelector(".whatsapp-float").getBoundingClientRect();
+      window.scrollBy(0, control.top - button.top);
+    });
+    await page.locator('.whatsapp-float[data-occluded="true"]').waitFor({ state: "attached" });
+    assert.equal(await dock.isVisible(), false);
+    const next = page.getByRole("button", { name: "Próximo item" });
+    await next.tap();
+    await page
+      .locator(".swiper-slide-active")
+      .getByRole("link", { name: "Ver detalhes de Tráfego pago" })
+      .waitFor();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await dock.waitFor();
   } finally {
     await page.close();
   }

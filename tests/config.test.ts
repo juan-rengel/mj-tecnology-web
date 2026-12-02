@@ -29,10 +29,16 @@ test("os preços iniciais e os tipos de oferta seguem o catálogo comercial", ()
   );
 });
 
-test("somente os links de afiliado aprovados estão configurados", () => {
+test("somente os canais oficiais e links de afiliado aprovados estão configurados", () => {
   assert.deepEqual(integrations, {
-    whatsappBusiness: null,
-    social: { instagram: null, facebook: null, tiktok: null, youtube: null },
+    whatsappBusiness: "https://wa.me/5592984827714",
+    commercialEmail: null,
+    social: {
+      instagram: null,
+      facebook: "https://www.facebook.com/profile.php?id=61597172218022",
+      tiktok: null,
+      youtube: null,
+    },
     kiwifyAffiliateLinks: Object.values(sistemaIasAffiliateLinks),
     analytics: { metaPixelId: null, googleAnalyticsId: null },
     nexoraPresentationUrl: null,

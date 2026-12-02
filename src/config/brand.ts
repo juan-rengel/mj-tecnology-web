@@ -3,6 +3,7 @@ import type { ServiceSlug } from "./services.ts";
 type LocalImage = { src: `/${string}`; width: number; height: number };
 
 export const officialLogo: LocalImage | null = null;
+export const officialFavicon: LocalImage["src"] | null = null;
 
 export const serviceImages: Partial<Record<ServiceSlug, `/${string}.webp`>> = {
   "artes-publicitarias": "/visuals/premium/artes-publicitarias.webp",

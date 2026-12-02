@@ -1,5 +1,6 @@
 type IntegrationConfig = {
   whatsappBusiness: string | null;
+  commercialEmail: string | null;
   social: Record<"instagram" | "facebook" | "tiktok" | "youtube", string | null>;
   kiwifyAffiliateLinks: readonly string[];
   analytics: {
@@ -15,8 +16,14 @@ export const sistemaIasAffiliateLinks = {
 } as const;
 
 export const integrations: IntegrationConfig = {
-  whatsappBusiness: null,
-  social: { instagram: null, facebook: null, tiktok: null, youtube: null },
+  whatsappBusiness: "https://wa.me/5592984827714",
+  commercialEmail: null,
+  social: {
+    instagram: null,
+    facebook: "https://www.facebook.com/profile.php?id=61597172218022",
+    tiktok: null,
+    youtube: null,
+  },
   kiwifyAffiliateLinks: Object.values(sistemaIasAffiliateLinks),
   analytics: { metaPixelId: null, googleAnalyticsId: null },
   nexoraPresentationUrl: null,

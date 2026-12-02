@@ -19,7 +19,7 @@ Abra `http://localhost:3000`.
 - `src/components/` contém a navegação responsiva, o carrossel Swiper com indicadores Motion, os cards e as apresentações comerciais.
 - `src/config/services.ts` mantém nomes, slugs, tipos de oferta e preços iniciais. Valores em reais são armazenados como centavos inteiros.
 - `src/config/navigation.ts` reúne os links principais. `src/config/service-content.ts` mantém descrições, benefícios e modelos conceituais. `src/config/academy.ts` distingue produtos próprios, de parceiros e de afiliados e controla o estado de publicação.
-- `src/config/integrations.ts` reserva WhatsApp Business, redes sociais, Kiwify, Meta Pixel, Google Analytics e a apresentação do NEXORA. Os links confirmados do Sistema IAs estão configurados. Os demais canais aguardam dados oficiais. O contato apresenta o estado do canal até que um endereço real de WhatsApp Business seja configurado. Não há carregamento de scripts de rastreamento.
+- `src/config/integrations.ts` reserva WhatsApp Business, redes sociais, Kiwify, Meta Pixel, Google Analytics e a apresentação do NEXORA. WhatsApp Business, Facebook e os links confirmados do Sistema IAs estão configurados. Instagram, TikTok, YouTube e e-mail comercial aguardam dados oficiais. Não há carregamento de scripts de rastreamento.
 - `src/styles/tokens.css` define a paleta da marca para CSS e Tailwind.
 - `tests/` usa o executor nativo do Node para verificar as configurações e os artefatos estáticos.
 
@@ -60,7 +60,7 @@ A versão ainda estava abaixo da janela padrão de 24 horas do pnpm. Como a fund
 
 ## Configuração comercial e publicação
 
-- Em `src/config/brand.ts`, informe o logotipo oficial com dimensões e caminho local. Para substituir um WebP de 1600 × 900, atualize o arquivo em `public/visuals/premium/` e confirme o caminho do slug em `serviceImages`. O componente carrega o SVG se o WebP falhar.
+- Em `src/config/brand.ts`, informe o logotipo oficial com dimensões e caminho local e associe o favicon ao símbolo MJ oficial. O PNG recebido no commit `b8e802c` tem 0 bytes e o site usa a marca tipográfica até receber a imagem válida. Para substituir um WebP de 1600 × 900, atualize o arquivo em `public/visuals/premium/` e confirme o caminho do slug em `serviceImages`. O componente carrega o SVG se o WebP falhar.
 - Configure `siteIdentity.origin` com a origem HTTPS oficial e `siteIdentity.socialImage` com imagem, texto alternativo e dimensões. As páginas têm títulos e descrições próprios. A origem confirma os endereços canônicos. A imagem de compartilhamento já consta nos metadados com caminho relativo. Configure a origem oficial para o build gerar URLs absolutas para os leitores de compartilhamento, junto com os endereços canônicos.
 - Em `src/config/integrations.ts`, inclua apenas o endereço oficial do WhatsApp Business (`wa.me` ou `api.whatsapp.com/send`), os perfis oficiais, a apresentação aprovada do NEXORA e os links da Kiwify aprovados. Os links do site só aparecem quando têm destinos compatíveis. Rastreamento continua desativado.
 - Em `src/config/academy.ts`, confirme identificação do produtor, tipo de produto, descrição, imagem e eventual preço. Altere o estado do produto para `published` após aprovação. Associe a página de vendas a `affiliateUrl` e o checkout a `checkoutUrl`. Registre os dois endereços aprovados em `kiwifyAffiliateLinks`, mantendo o parâmetro `afid` de cada link.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteIdentity } from "./brand";
+import { officialFavicon, siteIdentity } from "./brand";
 import { getHttpsUrl } from "./commercial";
 
 const name = "MJ Tecnology";
@@ -23,6 +23,7 @@ export function pageMetadata(
   return {
     title: title ?? { default: name, template: "%s | MJ Tecnology" },
     description,
+    ...(officialFavicon && { icons: { icon: officialFavicon } }),
     ...(siteOrigin && { metadataBase: new URL(siteOrigin), alternates: { canonical } }),
     openGraph: {
       type: "website",

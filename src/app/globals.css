@@ -215,9 +215,8 @@ h3 {
   padding-block: 1.15rem;
 }
 
-.site-footer span:first-child {
+.site-footer .wordmark {
   color: var(--color-brand-silver);
-  font-weight: 750;
 }
 
 .page-enter {
@@ -631,6 +630,7 @@ a.service-card:hover {
 
 .contact-page .button {
   margin: 1.15rem 0.5rem 0 0;
+  vertical-align: middle;
 }
 
 .nexora {
@@ -782,6 +782,7 @@ a.service-card:hover {
   display: flex;
   min-height: 32px;
   align-items: center;
+  gap: 0.35rem;
 }
 
 .footer-links a:hover,
@@ -802,13 +803,34 @@ a.service-card:hover {
   box-shadow: 0 8px 30px #02051099;
 }
 
+.whatsapp-float[data-occluded="true"] {
+  visibility: hidden;
+}
+
 .whatsapp-float:hover {
   border-color: #8bd7b7;
   background: #1c694b;
 }
 
 body:has(.whatsapp-float) .site-footer {
-  padding-bottom: 4rem;
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 47.999rem) {
+  .whatsapp-float {
+    width: 48px;
+    padding-inline: 0;
+  }
+
+  .whatsapp-float span {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .mobile-menu-brand {
+    display: none;
+  }
 }
 
 .portfolio-card {

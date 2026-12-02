@@ -39,13 +39,15 @@ test("WhatsApp só usa um número no formato internacional em um endereço ofici
   assert.equal(url.origin, "https://wa.me");
   assert.equal(url.pathname, `/${sampleNumber}`);
   assert.equal(url.searchParams.get("text"), message);
-  assert.equal(getWhatsAppUrl(message), null);
+  assert.equal(getWhatsAppUrl(message, null), null);
   assert.equal(getWhatsAppUrl(message, "https://wa.me/empresa"), null);
   assert.equal(getWhatsAppUrl(message, `https://wa.me.example/${sampleNumber}`), null);
 });
 
 test("redes e links afiliados exigem destinos HTTPS apropriados", () => {
-  assert.deepEqual(getSocialLinks(), []);
+  assert.deepEqual(getSocialLinks(), [
+    { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61597172218022" },
+  ]);
   assert.deepEqual(
     getSocialLinks({
       instagram: "https://instagram.com/perfil-de-teste",
@@ -70,5 +72,16 @@ test("a oferta não divulga preço e os recursos provisórios permanecem sem dad
   for (const { slug } of services) {
     assert.equal(getServiceContent(slug).image, serviceImages[slug]);
     assert.equal(getServiceArtwork(slug).fallback.src, `/visuals/${slug}.svg`);
+  }
+});
+
+test("cada categoria encaminha o texto personalizado ao WhatsApp oficial", () => {
+  for (const service of services) {
+    const message = getQuoteMessage(service);
+    const href = getWhatsAppUrl(message);
+    assert.ok(href, service.slug);
+    const url = new URL(href);
+    assert.equal(url.origin + url.pathname, "https://wa.me/5592984827714");
+    assert.equal(url.searchParams.get("text"), message);
   }
 });

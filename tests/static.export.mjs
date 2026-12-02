@@ -67,8 +67,8 @@ test("o detalhe comercial exibe benefício, modelo conceitual e rota de atendime
   ]) {
     assert.ok(service.includes(text), text);
   }
-  assert.ok(service.includes('href="/contato/"'));
-  assert.match(contact, /assim que estiver disponível/);
+  assert.match(service, /href="https:\/\/wa\.me\/5592984827714\?text=/);
+  assert.match(contact, /href="https:\/\/wa\.me\/5592984827714"/);
 });
 
 test("NEXORA descreve módulos previstos e a Academy exibe a oferta confirmada", async () => {
@@ -119,7 +119,7 @@ test("a exportação inclui portfólio, privacidade, informações comerciais e 
     assert.doesNotMatch(html, /rel="canonical"/);
     assert.ok(html.includes(`property="og:image" content="${siteIdentity.socialImage.src}"`));
   }
-  assert.doesNotMatch(home, /class="whatsapp-float|href="https:\/\/wa\.me/);
+  assert.match(home, /class="whatsapp-float/);
   assert.match(portfolio, /Ilustração conceitual de demonstração/);
 });
 
@@ -135,4 +135,25 @@ test("os dez WebP chegam à exportação sem alteração de bytes", async () => 
     assert.equal(exported.toString("ascii", 8, 12), "WEBP", path);
     assert.equal(exported.equals(source), true, path);
   }
+});
+
+test("exportação usa a marca tipográfica enquanto o PNG oficial estiver indisponível", async () => {
+  const home = await readExport("index.html");
+  assert.equal([...home.matchAll(/class="wordmark-initials">MJ<\/span>/g)].length, 2);
+  assert.doesNotMatch(home, /src="[^"]*logo-mj-tecnology\.png"|rel="icon"/);
+});
+
+test("contato e rodapé exportam o Facebook oficial com abertura protegida", async () => {
+  const [home, contact] = await Promise.all([
+    readExport("index.html"),
+    readExport("contato/index.html"),
+  ]);
+  const facebook =
+    'href="https://www.facebook.com/profile.php?id=61597172218022" target="_blank" rel="noopener noreferrer"';
+  assert.ok(home.includes(facebook));
+  assert.equal(contact.split(facebook).length - 1, 2);
+  assert.doesNotMatch(
+    contact,
+    /href="(?:https:\/\/(?:www\.)?(?:instagram|tiktok|youtube)\.com|mailto:)/,
+  );
 });

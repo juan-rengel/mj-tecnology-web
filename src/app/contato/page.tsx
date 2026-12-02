@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getWhatsAppUrl } from "../../config/commercial";
+import { SocialProfileLink } from "../../components/social-profile-link";
+import { getSocialLinks, getWhatsAppUrl } from "../../config/commercial";
 import { pageMetadata } from "../../config/seo";
 
 export const metadata = pageMetadata(
@@ -10,6 +11,7 @@ export const metadata = pageMetadata(
 
 export default function ContactPage() {
   const whatsapp = getWhatsAppUrl();
+  const profiles = getSocialLinks();
 
   return (
     <section className="contact-page content-width" aria-labelledby="contact-title">
@@ -29,6 +31,9 @@ export default function ContactPage() {
             disponível.
           </p>
         )}
+        {profiles.map((profile) => (
+          <SocialProfileLink key={profile.label} {...profile} className="button button-outline" />
+        ))}
         <Link href="/servicos/" className="button button-outline">
           Ver catálogo
         </Link>
