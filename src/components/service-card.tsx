@@ -38,9 +38,14 @@ export function ServiceCard({
     </div>
   );
 
-  if (active) {
+  if (active || !onSelect) {
     return (
-      <Link draggable={false} className="service-card" href={servicePath(service.slug)}>
+      <Link
+        draggable={false}
+        className="service-card"
+        href={servicePath(service.slug)}
+        tabIndex={active ? undefined : -1}
+      >
         {art}
         {details}
       </Link>

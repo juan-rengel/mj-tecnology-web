@@ -592,3 +592,135 @@ test("Instagram oficial pode ser acessado no cabeçalho, menu mobile e contatos"
     }
   }
 });
+
+test("Identidade visual abre no primeiro clique ou toque do card lateral", async () => {
+  for (const width of [1440, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width < 768 });
+    try {
+      await page.goto(baseUrl);
+      const gallery = page.getByRole("region", { name: "Explore o catálogo" });
+      async function visibleIdentityCard() {
+        await gallery.getByRole("button", { name: "Artes publicitárias" }).click();
+        await gallery
+          .locator(".swiper-slide-active")
+          .getByRole("link", { name: /Artes publicitárias/ })
+          .waitFor();
+        await page.waitForFunction(() => !document.querySelector(".swiper").swiper.animating);
+
+        const side = gallery.locator(".swiper-slide-next .service-card");
+        const point = await side.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const left = Math.max(6, rect.left + 6);
+          const right = Math.min(innerWidth - 6, rect.right - 6);
+          // Escolhe uma área interna do card projetado, longe de bordas e cantos.
+          for (const fraction of [0.5, 0.35, 0.65, 0.25, 0.75]) {
+            const y = Math.round(rect.top + rect.height * fraction);
+            for (let x = Math.ceil(left); x <= right; x += 3) {
+              const inside = [
+                [x, y],
+                [x - 4, y],
+                [x + 4, y],
+                [x, y - 4],
+                [x, y + 4],
+              ];
+              if (inside.every(([px, py]) => element.contains(document.elementFromPoint(px, py)))) {
+                return { x, y };
+              }
+            }
+          }
+          return null;
+        });
+        assert.ok(point, `o card lateral está visível e recebe o ponteiro em ${width}px`);
+        return point;
+      }
+
+      const point = await visibleIdentityCard();
+      if (width < 768) await page.touchscreen.tap(point.x, point.y);
+      else await page.mouse.click(point.x, point.y);
+
+      await page.waitForURL(`${baseUrl}/servicos/identidade-visual/`, { timeout: 5000 });
+      await page
+        .getByRole("heading", { level: 1, name: "Identidade visual", exact: true })
+        .waitFor();
+
+      await page.goto(baseUrl);
+      await gallery.locator(".swiper-initialized").waitFor();
+      await gallery.getByRole("button", { name: "Identidade visual", exact: true }).click();
+      const selected = gallery.locator(".swiper-slide-active");
+      await selected.getByRole("link", { name: /Identidade visual/ }).waitFor();
+      await page.waitForFunction(() => !document.querySelector(".swiper").swiper.animating);
+      const artwork = await selected.locator(".service-card-art").boundingBox();
+      const start = {
+        x: Math.round(artwork.x + artwork.width * 0.75),
+        y: Math.round(artwork.y + artwork.height / 2),
+      };
+      const distance = Math.round(artwork.width * 0.7);
+      if (width < 768) {
+        const client = await page.context().newCDPSession(page);
+        await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+        for (let step = 1; step <= 10; step++) {
+          await client.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: start.x - (distance * step) / 10, y: start.y }],
+          });
+        }
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else {
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        await page.mouse.move(start.x - distance, start.y, { steps: 12 });
+        await page.mouse.up();
+      }
+
+      await selected.getByRole("link", { name: /Edição de vídeos/ }).waitFor({ timeout: 5000 });
+      assert.equal(new URL(page.url()).pathname, "/");
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+for (const [name, slug, heading = name] of [
+  ["Artes publicitárias", "artes-publicitarias"],
+  ["Identidade visual", "identidade-visual"],
+  ["Edição de vídeos", "edicao-de-videos"],
+  ["Cardápio digital", "cardapio-digital"],
+  ["Criação de sites", "criacao-de-sites"],
+  ["Tráfego pago", "trafego-pago"],
+  ["Sistemas personalizados", "sistemas-personalizados"],
+  ["NEXORA", "nexora"],
+  ["Cursos e inteligência artificial", "cursos-e-inteligencia-artificial", "MJ Academy"],
+]) {
+  test(`card ${name} abre o destino correto com mouse, toque e teclado`, async () => {
+    const destination = `/servicos/${slug}/`;
+    for (const input of ["mouse", "toque", "teclado"]) {
+      const touch = input === "toque";
+      const page = await browser.newPage({
+        viewport: { width: touch ? 390 : 1440, height: 900 },
+        hasTouch: touch,
+      });
+      try {
+        await page.goto(baseUrl);
+        const gallery = page.getByRole("region", { name: "Explore o catálogo" });
+        await gallery.locator(".swiper-initialized").waitFor();
+        const indicator = gallery.getByRole("button", { name, exact: true });
+        if (input === "teclado") await indicator.press("Enter");
+        else if (touch) await indicator.tap();
+        else await indicator.click();
+
+        const link = gallery.locator(".swiper-slide-active").getByRole("link", {
+          name: new RegExp(`${name}.*Ver detalhes`),
+        });
+        assert.equal(await link.getAttribute("href"), destination, input);
+        if (input === "teclado") await link.press("Enter");
+        else if (touch) await link.tap();
+        else await link.click();
+
+        await page.waitForURL(baseUrl + destination, { timeout: 5000 });
+        await page.getByRole("heading", { level: 1, name: heading, exact: true }).waitFor();
+      } finally {
+        await page.close();
+      }
+    }
+  });
+}

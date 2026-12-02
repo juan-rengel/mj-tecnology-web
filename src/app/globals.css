@@ -340,6 +340,16 @@ h3 {
   opacity: 1;
 }
 
+/* O plano do wrapper 3D intercepta cliques nos slides laterais. */
+.gallery-track
+  .swiper-wrapper:has(> [data-direct-link]:is(.swiper-slide-prev, .swiper-slide-next)) {
+  pointer-events: none;
+
+  > .swiper-slide {
+    pointer-events: auto;
+  }
+}
+
 .service-card {
   position: relative;
   display: flex;
@@ -352,7 +362,7 @@ h3 {
   background: #11192a;
 }
 
-a.service-card:hover {
+a.service-card:not([tabindex="-1"]):hover {
   border-color: #88aaff;
 }
 

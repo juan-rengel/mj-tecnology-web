@@ -102,6 +102,7 @@ export function ServiceCarousel() {
             <SwiperSlide
               key={service.slug}
               role="group"
+              data-direct-link={service.slug === "identidade-visual" ? "" : undefined}
               aria-hidden={index !== selected}
               aria-roledescription="slide"
               aria-label={`${index + 1} de ${services.length}`}
@@ -110,7 +111,11 @@ export function ServiceCarousel() {
                 service={service}
                 active={index === selected}
                 priority={index === initialIndex}
-                onSelect={() => slider.current?.slideTo(index)}
+                onSelect={
+                  service.slug === "identidade-visual"
+                    ? undefined
+                    : () => slider.current?.slideTo(index)
+                }
               />
             </SwiperSlide>
           ))}
