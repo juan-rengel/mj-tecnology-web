@@ -6,7 +6,11 @@ import { BrandMark } from "./brand-mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
+import { getSocialLinks } from "../config/commercial";
+import { SocialProfileLink } from "./social-profile-link";
 import { navigation } from "../config/navigation";
+
+const instagram = getSocialLinks().find(({ label }) => label === "Instagram");
 
 export function SiteNavigation() {
   const pathname = usePathname();
@@ -67,6 +71,9 @@ export function SiteNavigation() {
               </li>
             ))}
           </ul>
+          {instagram && (
+            <SocialProfileLink {...instagram} className="button header-instagram" iconOnly />
+          )}
           <Link
             href="/contato/"
             className="button button-outline header-contact"

@@ -46,6 +46,7 @@ test("WhatsApp só usa um número no formato internacional em um endereço ofici
 
 test("redes e links afiliados exigem destinos HTTPS apropriados", () => {
   assert.deepEqual(getSocialLinks(), [
+    { label: "Instagram", href: "https://www.instagram.com/mjtecnology.oficial/" },
     { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61597172218022" },
   ]);
   assert.deepEqual(

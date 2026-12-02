@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { businessIdentity } from "../../config/business";
 import { pageMetadata } from "../../config/seo";
 
 export const metadata = pageMetadata(
@@ -34,9 +35,16 @@ export default function CommercialInformationPage() {
       <section className="detail-panel">
         <h2>Identificação e atendimento</h2>
         <p>
-          MJ Tecnology é a marca apresentada neste site. Os dados de identificação jurídica aguardam
-          confirmação. Consulte os canais oficiais na página de{" "}
-          <Link href="/contato/">contato</Link>.
+          {businessIdentity.brand} é a marca sob responsabilidade de {businessIdentity.responsible}.
+        </p>
+        <p>
+          {businessIdentity.serviceModel}, em {businessIdentity.location}.
+        </p>
+        <p>
+          {businessIdentity.serviceAvailability} {businessIdentity.premises}
+        </p>
+        <p>
+          Consulte os canais oficiais na página de <Link href="/contato/">contato</Link>.
         </p>
       </section>
     </article>

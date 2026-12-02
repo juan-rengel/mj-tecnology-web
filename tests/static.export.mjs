@@ -157,10 +157,7 @@ test("contato e rodapé exportam o Facebook oficial com abertura protegida", asy
     'href="https://www.facebook.com/profile.php?id=61597172218022" target="_blank" rel="noopener noreferrer"';
   assert.ok(home.includes(facebook));
   assert.equal(contact.split(facebook).length - 1, 2);
-  assert.doesNotMatch(
-    contact,
-    /href="(?:https:\/\/(?:www\.)?(?:instagram|tiktok|youtube)\.com|mailto:)/,
-  );
+  assert.doesNotMatch(contact, /href="(?:https:\/\/(?:www\.)?(?:tiktok|youtube)\.com|mailto:)/);
 });
 
 test("PNG oficial e favicon mantêm as dimensões, transparência e bytes no build", async () => {
@@ -236,4 +233,34 @@ test("páginas têm títulos próprios e a saída exclui arquivos de desenvolvim
         !/(^|\/)(\.env|\.git|node_modules|README\.md|package\.json)|\.(?:map|zip)$/.test(path),
     ),
   );
+});
+
+test("Instagram e avisos de privacidade são exportados sem liberar indexação", async () => {
+  const [home, contact, commercial, privacy] = await Promise.all([
+    readExport("index.html"),
+    readExport("contato/index.html"),
+    readExport("informacoes-comerciais/index.html"),
+    readExport("politica-de-privacidade/index.html"),
+  ]);
+  const instagram =
+    'href="https://www.instagram.com/mjtecnology.oficial/" target="_blank" rel="noopener noreferrer"';
+  assert.equal(home.split(instagram).length - 1, 2);
+  assert.equal(contact.split(instagram).length - 1, 3);
+  for (const text of [
+    "Juan José Rengel Linares",
+    "prestador autônomo",
+    "Manaus — AM",
+    "Sem estabelecimento aberto ao público.",
+  ]) {
+    assert.ok(commercial.includes(text), text);
+  }
+  for (const text of ["Cloudflare", "Meta", "Kiwify", "WhatsApp oficial de privacidade"]) {
+    assert.ok(privacy.includes(text), text);
+  }
+  assert.match(
+    privacy,
+    /href="https:\/\/wa\.me\/5592984827714\?text=[^"]+">WhatsApp oficial de privacidade<\/a>/,
+  );
+  assert.match(home, /name="robots" content="noindex, follow"/);
+  assert.doesNotMatch(home, /rel="canonical"|mj-tecnology\.pages\.dev/);
 });

@@ -19,7 +19,7 @@ Abra `http://localhost:3000`.
 - `src/components/` contém a navegação responsiva, o carrossel Swiper com indicadores Motion, os cards e as apresentações comerciais.
 - `src/config/services.ts` mantém nomes, slugs, tipos de oferta e preços iniciais. Valores em reais são armazenados como centavos inteiros.
 - `src/config/navigation.ts` reúne os links principais. `src/config/service-content.ts` mantém descrições, benefícios e modelos conceituais. `src/config/academy.ts` distingue produtos próprios, de parceiros e de afiliados e controla o estado de publicação.
-- `src/config/integrations.ts` reserva WhatsApp Business, redes sociais, Kiwify, Meta Pixel, Google Analytics e a apresentação do NEXORA. WhatsApp Business, Facebook e os links confirmados do Sistema IAs estão configurados. Instagram, TikTok, YouTube e e-mail comercial aguardam dados oficiais. Não há carregamento de scripts de rastreamento.
+- `src/config/integrations.ts` reserva WhatsApp Business, redes sociais, Kiwify, Meta Pixel, Google Analytics e a apresentação do NEXORA. WhatsApp Business, Instagram, Facebook e os links confirmados do Sistema IAs estão configurados. TikTok, YouTube e e-mail comercial aguardam dados oficiais. Não há carregamento de scripts de rastreamento.
 - `src/styles/tokens.css` define a paleta da marca para CSS e Tailwind.
 - `tests/` usa o executor nativo do Node para verificar as configurações e os artefatos estáticos.
 
@@ -41,7 +41,9 @@ Use `PLAYWRIGHT_CHROMIUM_EXECUTABLE` se preferir um Chromium já instalado. Defi
 
 ## Cloudflare Pages
 
-A publicação oficial depende de autorização posterior, do domínio HTTPS confirmado e da revisão das páginas de privacidade e informações comerciais.
+A publicação oficial depende de autorização posterior, do domínio HTTPS confirmado e da revisão das páginas de privacidade e informações comerciais. A origem pretendida é `https://mj-tecnology.pages.dev`, sujeita à disponibilidade. Ela ainda não é a origem oficial.
+
+Enquanto `publication.legalApproved` em `src/config/business.ts` estiver falso, o build gerenciado da Cloudflare Pages falha. O build local continua disponível para revisão, com `noindex`, sitemap vazio e sem canônicas, mesmo se `SITE_ORIGIN` estiver definida. Não envie `out` manualmente enquanto a publicação estiver bloqueada. [Variáveis do build no Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/)
 
 1. Após autorização, envie a branch revisada ao GitHub. No Cloudflare Pages, crie um projeto conectado a `juan-rengel/mj-tecnology-web`. Escolha como branch de produção a referência aprovada para publicação.
 2. Selecione **Next.js (Static HTML Export)**. Use a raiz do repositório, o comando `pnpm build` e a saída `out`.
@@ -56,8 +58,8 @@ A exportação usa HTML por rota, `404.html` e assets estáticos. Os arquivos `_
 ## Pendências de produção
 
 - **Domínio oficial.** Configure a origem HTTPS para habilitar indexação, sitemap e URLs absolutas de compartilhamento.
-- **Privacidade e identificação comercial.** Confirme identificação e contato do controlador, canal para direitos dos titulares, finalidades, duração e compartilhamentos de dados efetivos. Confirme os dados de identificação do fornecedor aplicáveis, como nome empresarial, cadastro e endereços físico e eletrônico, conforme a operação. As duas páginas estão identificadas como versões em revisão e permanecem fora do sitemap e com `noindex` até a aprovação do conteúdo. [LGPD, art. 9º](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html) · [Decreto 7.962/2013, art. 2º](https://legis.senado.gov.br/norma/413161/publicacao/15762397)
-- **Opcionais.** Instagram, TikTok, YouTube e e-mail comercial permanecem ocultos. O Sistema IAs exibe a oferta de um ano. O preço é consultado na Kiwify.
+- **Privacidade e identificação comercial.** O responsável, o município, a modalidade do atendimento e o WhatsApp de privacidade estão registrados. Confirme com o responsável quais dados cadastrais e endereços precisam ser divulgados para a operação, além das bases legais aplicáveis, critérios de retenção e compartilhamentos efetivos. Guarde documentos e comprovantes em um canal privado e restrito, fora do Git e do build estático. Submeta qualquer dado obrigatório para exibição a uma aprovação específica antes de incorporá-lo à interface. As duas páginas estão identificadas como versões em revisão e permanecem fora do sitemap e com `noindex` até a aprovação do conteúdo. [LGPD, art. 9º](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html) · [Decreto 7.962/2013, art. 2º](https://legis.senado.gov.br/norma/413161/publicacao/15762397)
+- **Opcionais.** TikTok, YouTube e e-mail comercial permanecem ocultos. O Sistema IAs exibe a oferta de um ano. O preço é consultado na Kiwify.
 
 ## Revisão da dependência Lucide
 

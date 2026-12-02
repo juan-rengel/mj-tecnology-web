@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { officialFavicon, siteIdentity } from "./brand";
+import { businessIdentity, publication } from "./business";
 import { resolveSiteOrigin } from "./indexing";
 
-const name = "MJ Tecnology";
+const name = businessIdentity.brand;
 const defaultDescription =
   "Tecnologia, desenvolvimento de software, inteligência artificial e marketing digital.";
 
-export const siteOrigin = resolveSiteOrigin(process.env.SITE_ORIGIN ?? siteIdentity.origin);
+export const siteOrigin = publication.legalApproved
+  ? resolveSiteOrigin(process.env.SITE_ORIGIN ?? siteIdentity.origin)
+  : undefined;
 
 export function pageMetadata(
   path: string,
@@ -24,7 +27,7 @@ export function pageMetadata(
   return {
     title: title ?? { default: name, template: "%s | MJ Tecnology" },
     description,
-    ...(!index && { robots: { index: false, follow: true } }),
+    ...((!index || !publication.legalApproved) && { robots: { index: false, follow: true } }),
     ...(officialFavicon && { icons: { icon: officialFavicon } }),
     ...(siteOrigin && { metadataBase: new URL(siteOrigin), alternates: { canonical } }),
     openGraph: {

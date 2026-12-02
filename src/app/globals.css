@@ -1007,3 +1007,8 @@ body:has(.whatsapp-float) .site-footer {
 .academy-offer-links .button {
   margin-top: 0;
 }
+
+.site-nav .header-instagram {
+  width: 44px;
+  padding: 0;
+}

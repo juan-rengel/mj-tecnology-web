@@ -19,7 +19,7 @@ export const integrations: IntegrationConfig = {
   whatsappBusiness: "https://wa.me/5592984827714",
   commercialEmail: null,
   social: {
-    instagram: null,
+    instagram: "https://www.instagram.com/mjtecnology.oficial/",
     facebook: "https://www.facebook.com/profile.php?id=61597172218022",
     tiktok: null,
     youtube: null,

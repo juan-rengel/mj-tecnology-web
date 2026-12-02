@@ -572,3 +572,23 @@ test("logotipo carrega sem distorção nas três posições e favicon decodifica
     }
   }
 });
+
+test("Instagram oficial pode ser acessado no cabeçalho, menu mobile e contatos", async () => {
+  const url = "https://www.instagram.com/mjtecnology.oficial/";
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(`${baseUrl}/contato/`);
+      if (width === 390) await page.getByRole("button", { name: "Abrir menu" }).click();
+      for (const selector of [".site-nav", "main", "footer"]) {
+        const link = page.locator(selector).getByRole("link", { name: "Instagram", exact: true });
+        assert.equal(await link.getAttribute("href"), url);
+        assert.equal(await link.getAttribute("target"), "_blank");
+        assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+        await link.waitFor();
+      }
+    } finally {
+      await page.close();
+    }
+  }
+});
