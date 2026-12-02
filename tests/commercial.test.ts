@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { officialLogo, serviceImages, siteIdentity } from "../src/config/brand.ts";
+import { academyProducts } from "../src/config/academy.ts";
+import {
+  getKiwifyAffiliateUrl,
+  getQuoteMessage,
+  getSocialLinks,
+  getWhatsAppUrl,
+} from "../src/config/commercial.ts";
+import { getServiceContent } from "../src/config/service-content.ts";
+import { services } from "../src/config/services.ts";
+
+test("cada categoria de serviço tem uma mensagem exclusiva e sem preço inventado", () => {
+  const messages = services.map(getQuoteMessage);
+  assert.equal(new Set(messages).size, services.length);
+  for (const [index, service] of services.entries()) {
+    assert.ok(messages[index].includes(service.name));
+    assert.doesNotMatch(messages[index], /R\$/);
+  }
+  assert.match(messages[4], /objetivo do site, as páginas previstas/);
+});
+
+test("WhatsApp só usa um número no formato internacional em um endereço oficial", () => {
+  // Número reservado a ficção, usado apenas como fixture.
+  const sampleNumber = "12025550100";
+  const message = getQuoteMessage(services[4]);
+  const result = getWhatsAppUrl(
+    message,
+    `https://api.whatsapp.com/send?phone=${sampleNumber}&text=anterior`,
+  );
+  assert.ok(result);
+  const url = new URL(result);
+  assert.equal(url.origin, "https://wa.me");
+  assert.equal(url.pathname, `/${sampleNumber}`);
+  assert.equal(url.searchParams.get("text"), message);
+  assert.equal(getWhatsAppUrl(message), null);
+  assert.equal(getWhatsAppUrl(message, "https://wa.me/empresa"), null);
+  assert.equal(getWhatsAppUrl(message, `https://wa.me.example/${sampleNumber}`), null);
+});
+
+test("redes e links afiliados exigem destinos HTTPS apropriados", () => {
+  assert.deepEqual(getSocialLinks(), []);
+  assert.deepEqual(
+    getSocialLinks({
+      instagram: "https://instagram.com/perfil-de-teste",
+      facebook: "http://facebook.com/perfil-de-teste",
+      tiktok: "https://tiktok.com.example/terceiro",
+      youtube: null,
+    }),
+    [{ label: "Instagram", href: "https://instagram.com/perfil-de-teste" }],
+  );
+  const offer = "https://kiwify.app/fixture?afid=teste";
+  assert.equal(getKiwifyAffiliateUrl(offer), null);
+  assert.equal(getKiwifyAffiliateUrl(offer, [offer]), offer);
+  const other = "https://kiwify.app.example/fixture";
+  assert.equal(getKiwifyAffiliateUrl(other, [other]), null);
+});
+
+test("a oferta prevista e os recursos provisórios permanecem sem dados inventados", () => {
+  assert.ok(
+    academyProducts.every(
+      (product) => product.status === "planned" && !product.price && !product.affiliateUrl,
+    ),
+  );
+  assert.equal(officialLogo, null);
+  assert.equal(siteIdentity.origin, null);
+  assert.equal(siteIdentity.socialImage, null);
+  assert.deepEqual(serviceImages, {});
+  for (const { slug } of services) {
+    assert.equal(getServiceContent(slug).image, `/visuals/${slug}.svg`);
+  }
+});

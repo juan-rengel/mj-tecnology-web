@@ -1,41 +1,53 @@
 import Image from "next/image";
-import { GraduationCap } from "lucide-react";
+import { ChevronDown, GraduationCap } from "lucide-react";
 import { academyProducts, academyProductTypes, affiliateNotice } from "../config/academy";
 import type { AcademyProduct } from "../config/academy";
+import { getKiwifyAffiliateUrl } from "../config/commercial";
 import { getServiceContent } from "../config/service-content";
 import { FeatureHero } from "./feature-hero";
 
 export function AcademyProductCard({ product }: { product: AcademyProduct }) {
   const published = product.status === "published";
+  const affiliateUrl =
+    published && product.type === "affiliate" ? getKiwifyAffiliateUrl(product.affiliateUrl) : null;
 
   return (
-    <article className="detail-panel academy-product">
-      {published && product.image ? (
-        <Image src={product.image} alt="" width={800} height={520} />
-      ) : (
-        <GraduationCap size={29} aria-hidden="true" />
-      )}
-      <div>
-        <p className="eyebrow">{published ? product.category : "Produto previsto"}</p>
-        <h3>{product.name}</h3>
-        <p>{academyProductTypes[product.type]}</p>
-        {published && (
+    <details className="detail-panel academy-product">
+      <summary>
+        <GraduationCap size={26} aria-hidden="true" />
+        <span>
+          <span className="eyebrow">{published ? product.category : "Produto previsto"}</span>
+          <strong className="academy-product-title">{product.name}</strong>
+          <span className="academy-origin">
+            {product.type === "own"
+              ? academyProductTypes.own
+              : `Produto de terceiros · ${academyProductTypes[product.type]}`}
+          </span>
+        </span>
+        <ChevronDown className="academy-chevron" size={21} aria-hidden="true" />
+      </summary>
+      <div className="academy-expanded">
+        {published && product.image && (
+          <Image src={product.image} alt="" width={800} height={520} />
+        )}
+        <p>{product.category}</p>
+        {published ? (
           <>
             {product.producer && <p>Produção de {product.producer}</p>}
             {product.description && <p>{product.description}</p>}
             {product.price && <p>{product.price}</p>}
-            {product.type === "affiliate" && product.affiliateNotice && (
-              <p>{product.affiliateNotice}</p>
-            )}
-            {product.type === "affiliate" && product.affiliateUrl && (
-              <a className="button button-outline" href={product.affiliateUrl} rel="sponsored">
+            {product.type === "affiliate" && <p>{product.affiliateNotice ?? affiliateNotice}</p>}
+            {affiliateUrl && (
+              <a className="button button-outline" href={affiliateUrl} rel="sponsored">
                 Ver oferta na Kiwify
               </a>
             )}
           </>
+        ) : (
+          <p>Os detalhes da oferta serão publicados após confirmação.</p>
         )}
       </div>
-    </article>
+    </details>
   );
 }
 
@@ -56,8 +68,8 @@ export function AcademyShowcase() {
           ))}
         </div>
         <p className="affiliate-notice">
-          {affiliateNotice} O pagamento e a entrega dos produtos serão realizados externamente pela
-          Kiwify.
+          {affiliateNotice} Para as ofertas com link de afiliado, o pagamento e a entrega serão
+          realizados externamente pela Kiwify.
         </p>
       </section>
     </article>

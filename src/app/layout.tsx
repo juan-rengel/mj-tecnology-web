@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNavigation } from "../components/site-navigation";
+import { SiteFooter } from "../components/site-footer";
+import { WhatsAppFloat } from "../components/whatsapp-float";
+import { pageMetadata } from "../config/seo";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "MJ Tecnology", template: "%s | MJ Tecnology" },
-  description:
-    "Tecnologia, desenvolvimento de software, inteligência artificial e marketing digital.",
-};
+export const metadata = pageMetadata("/");
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -20,12 +18,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <main id="conteudo" tabIndex={-1}>
           {children}
         </main>
-        <footer className="site-footer">
-          <div className="content-width">
-            <span>MJ Tecnology</span>
-            <span>Tecnologia, design e marketing digital.</span>
-          </div>
-        </footer>
+        <SiteFooter />
+        <WhatsAppFloat />
       </body>
     </html>
   );

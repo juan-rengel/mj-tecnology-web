@@ -16,6 +16,9 @@ const pages = [
   ["/servicos/nexora/", "nexora"],
   ["/servicos/cursos-e-inteligencia-artificial/", "academy"],
   ["/contato/", "contato"],
+  ["/portfolio/", "portfolio"],
+  ["/politica-de-privacidade/", "privacidade"],
+  ["/informacoes-comerciais/", "comercial"],
 ];
 const contentTypes = {
   html: "text/html; charset=utf-8",
@@ -239,6 +242,63 @@ test("movimento reduzido retira a perspectiva e a transição sem bloquear naveg
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.locator(".service-gallery[data-reduced-motion=false]").waitFor();
     assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("portfólio amplia modelos por teclado e toque e devolve o foco ao fechar", async () => {
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 850 }, hasTouch: width < 768 });
+    try {
+      await page.goto(baseUrl);
+      await page.getByRole("link", { name: "Portfólio", exact: true }).click();
+      await page.waitForURL("**/portfolio/");
+      const button = page.getByRole("button", { name: "Ampliar Site institucional" });
+      if (width < 768) await button.tap();
+      else await button.press("Enter");
+      const dialog = page.getByRole("dialog", { name: "Site institucional" });
+      await dialog.getByText("Ilustração conceitual de demonstração.").waitFor();
+      assert.equal(
+        await dialog.locator("img").evaluate(async (image) => {
+          await image.decode();
+          return image.naturalWidth > 0;
+        }),
+        true,
+      );
+      const bounds = await dialog.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width);
+      if (width < 768) await dialog.getByRole("button", { name: "Fechar visualização" }).tap();
+      else await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert.ok(await button.evaluate((node) => document.activeElement === node));
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+test("detalhe exibe mensagem de orçamento e Academy abre produto previsto sem checkout", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${baseUrl}/servicos/criacao-de-sites/`);
+    const summary = page.getByText("Mensagem sugerida para orçamento");
+    await summary.press("Enter");
+    await page.getByText(/Gostaria de solicitar um orçamento para Criação de sites/).waitFor();
+    assert.equal(
+      await page.getByRole("link", { name: "Consultar orçamento" }).getAttribute("href"),
+      "/contato/",
+    );
+
+    await page.goto(`${baseUrl}/servicos/cursos-e-inteligencia-artificial/`);
+    const product = page.locator(".academy-product");
+    const productTitle = product.getByText("Sistema IAs — Domine a Inteligência Artificial");
+    await product.getByText(/Produto de terceiros/).waitFor();
+    assert.equal(await product.getAttribute("open"), null);
+    await product.locator("summary").press("Enter");
+    await product.getByText("Os detalhes da oferta serão publicados após confirmação.").waitFor();
+    assert.ok(await productTitle.isVisible());
+    assert.equal(await product.getByRole("link", { name: /Kiwify/ }).count(), 0);
   } finally {
     await page.close();
   }

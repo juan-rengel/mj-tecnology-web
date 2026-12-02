@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../config/seo";
 import { ServiceCard } from "../../components/service-card";
 import { services } from "../../config/services";
 
-export const metadata: Metadata = { title: "Catálogo" };
+export const metadata = pageMetadata(
+  "/servicos/",
+  "Catálogo",
+  "Explore os serviços, produtos próprios e cursos da MJ Tecnology.",
+);
 
 export default function ServicesPage() {
   return (

@@ -4,6 +4,8 @@ import { AcademyShowcase } from "../../../components/academy-showcase";
 import { NexoraPresentation } from "../../../components/nexora-presentation";
 import { ServiceDetails } from "../../../components/service-details";
 import { getServiceContent } from "../../../config/service-content";
+import { pageMetadata } from "../../../config/seo";
+import { servicePath } from "../../../config/navigation";
 import { services } from "../../../config/services";
 
 type ServicePageProps = { params: Promise<{ slug: string }> };
@@ -23,10 +25,11 @@ async function getService(params: ServicePageProps["params"]) {
 
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
   const { name, slug } = await getService(params);
-  return {
-    title: slug === "cursos-e-inteligencia-artificial" ? "MJ Academy" : name,
-    description: getServiceContent(slug).description,
-  };
+  return pageMetadata(
+    servicePath(slug),
+    slug === "cursos-e-inteligencia-artificial" ? "MJ Academy" : name,
+    getServiceContent(slug).description,
+  );
 }
 
 export default async function ServicePage({ params }: ServicePageProps) {

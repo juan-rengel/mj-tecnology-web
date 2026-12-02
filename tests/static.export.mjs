@@ -95,3 +95,26 @@ test("NEXORA descreve módulos previstos e a Academy exibe o curso sem oferta at
   assert.match(academy, /externamente pela Kiwify/);
   assert.doesNotMatch(academy, /Ver oferta na Kiwify/);
 });
+
+test("a exportação inclui portfólio, privacidade, informações comerciais e SEO", async () => {
+  const [home, portfolio, policy, commercial] = await Promise.all([
+    readExport("index.html"),
+    readExport("portfolio/index.html"),
+    readExport("politica-de-privacidade/index.html"),
+    readExport("informacoes-comerciais/index.html"),
+  ]);
+
+  for (const [path, heading, html] of [
+    ["portfolio", "Portfólio demonstrativo", portfolio],
+    ["politica-de-privacidade", "Política de privacidade", policy],
+    ["informacoes-comerciais", "Informações comerciais", commercial],
+  ]) {
+    assert.ok(home.includes(`href="/${path}/"`));
+    assert.ok(html.includes(`${heading}</h1>`));
+    assert.match(html, /property="og:title"/);
+    assert.match(html, /name="twitter:card"/);
+    assert.doesNotMatch(html, /rel="canonical"|property="og:image"/);
+  }
+  assert.doesNotMatch(home, /class="whatsapp-float|href="https:\/\/wa\.me/);
+  assert.match(portfolio, /Ilustração conceitual de demonstração/);
+});

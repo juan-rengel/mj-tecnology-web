@@ -2,10 +2,15 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { getOfferLabel, getServiceContent } from "../config/service-content";
 import type { CatalogService } from "../config/services";
+import { getQuoteMessage, getWhatsAppUrl } from "../config/commercial";
 import { FeatureHero } from "./feature-hero";
 
 export function ServiceDetails({ service }: { service: CatalogService }) {
   const { category, description, benefits, models } = getServiceContent(service.slug);
+
+  const message = getQuoteMessage(service);
+  const whatsapp = getWhatsAppUrl(message);
+  const quoteHref = whatsapp ?? "/contato/";
 
   return (
     <article className="detail-page content-width">
@@ -16,9 +21,15 @@ export function ServiceDetails({ service }: { service: CatalogService }) {
         description={description}
       >
         <p className="feature-price">{getOfferLabel(service)}</p>
-        <Link className="button button-primary" href="/contato/">
-          Consultar orçamento
-        </Link>
+        {whatsapp ? (
+          <a className="button button-primary" href={whatsapp}>
+            Consultar orçamento
+          </a>
+        ) : (
+          <Link className="button button-primary" href={quoteHref}>
+            Consultar orçamento
+          </Link>
+        )}
       </FeatureHero>
       <div className="detail-columns">
         <section className="detail-panel" aria-labelledby="benefits-title">
@@ -43,6 +54,9 @@ export function ServiceDetails({ service }: { service: CatalogService }) {
               </li>
             ))}
           </ul>
+          <Link className="back-link portfolio-link" href={`/portfolio/#${service.slug}`}>
+            Ver no portfólio
+          </Link>
         </section>
       </div>
       <section className="detail-panel quote-panel" aria-labelledby="quote-title">
@@ -52,10 +66,20 @@ export function ServiceDetails({ service }: { service: CatalogService }) {
             Informe o objetivo, o prazo desejado e os materiais disponíveis. O valor e os
             entregáveis são definidos após a avaliação do escopo.
           </p>
+          <details className="quote-message">
+            <summary>Mensagem sugerida para orçamento</summary>
+            <p>{message}</p>
+          </details>
         </div>
-        <Link className="button button-outline" href="/contato/">
-          Atendimento
-        </Link>
+        {whatsapp ? (
+          <a className="button button-outline" href={whatsapp}>
+            Atendimento pelo WhatsApp
+          </a>
+        ) : (
+          <Link className="button button-outline" href={quoteHref}>
+            Atendimento
+          </Link>
+        )}
       </section>
     </article>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
+import { officialLogo } from "../config/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -28,10 +30,22 @@ export function SiteNavigation() {
           onClick={() => setOpen(false)}
           aria-label="MJ Tecnology, início"
         >
-          <span className="wordmark-initials" aria-hidden="true">
-            MJ
-          </span>
-          <span aria-hidden="true">Tecnology</span>
+          {officialLogo ? (
+            <Image
+              src={officialLogo.src}
+              width={officialLogo.width}
+              height={officialLogo.height}
+              className="official-logo"
+              alt=""
+            />
+          ) : (
+            <>
+              <span className="wordmark-initials" aria-hidden="true">
+                MJ
+              </span>
+              <span aria-hidden="true">Tecnology</span>
+            </>
+          )}
         </Link>
         <button
           className="menu-toggle icon-button"
