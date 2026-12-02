@@ -26,6 +26,7 @@ const contentTypes = {
   js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8",
   svg: "image/svg+xml",
+  webp: "image/webp",
   woff2: "font/woff2",
 };
 
@@ -98,11 +99,9 @@ for (const width of widths) {
         if (evidence && (width === 390 || width === 1440) && name !== "contato") {
           await page.evaluate(async () => {
             await document.fonts.ready;
-            await Promise.all(
-              [...document.images]
-                .filter((image) => image.complete || image.loading === "eager")
-                .map((image) => image.decode().catch(() => {})),
-            );
+            const images = [...document.images].filter((image) => image.getClientRects().length);
+            for (const image of images) image.loading = "eager";
+            await Promise.all(images.map((image) => image.decode()));
           });
           const device = width === 390 ? "mobile" : "desktop";
           await page.screenshot({
@@ -141,7 +140,7 @@ test("carrossel responde a setas, teclado e indicadores, e abre detalhes", async
       .evaluate((slide) => getComputedStyle(slide).transform);
     assert.notEqual(sideTransform, "none");
 
-    const central = await selected.boundingBox();
+    const central = await selected.locator(".service-card-art").boundingBox();
     const x = Math.round(central.x + central.width * 0.3);
     const y = Math.round(central.y + central.height / 2);
     await page.mouse.move(x, y);
@@ -344,5 +343,79 @@ test("links afiliados abrem de forma isolada com afid intacto em desktop e mobil
     } finally {
       await page.close();
     }
+  }
+});
+
+test("WebP de catálogo e detalhes decodificam em 16:9 no desktop e no mobile", async () => {
+  const [cataloguePath] = pages.find(([, name]) => name === "catalogo");
+
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(baseUrl);
+      const images = page.locator(".service-gallery img.service-artwork");
+      assert.equal(await images.count(), 9);
+      assert.equal(await page.locator(".service-gallery img[fetchpriority=high]").count(), 1);
+      assert.equal(await page.locator(".service-gallery img[loading=lazy]").count(), 8);
+
+      await page.goto(baseUrl + cataloguePath);
+      const catalogue = page.locator(".catalog-grid .service-artwork");
+      assert.equal(await catalogue.count(), 9);
+      assert.equal(await page.locator(".catalog-grid .service-artwork[loading=lazy]").count(), 9);
+      for (const image of await catalogue.all()) {
+        await image.scrollIntoViewIfNeeded();
+        const details = await image.evaluate(async (element) => {
+          await element.decode();
+          const rect = element.getBoundingClientRect();
+          return {
+            path: new URL(element.currentSrc).pathname,
+            naturalWidth: element.naturalWidth,
+            naturalHeight: element.naturalHeight,
+            ratio: rect.width / rect.height,
+            fit: getComputedStyle(element).objectFit,
+          };
+        });
+        assert.match(details.path, /^\/visuals\/premium\/.+\.webp$/);
+        assert.equal(details.naturalWidth, 1600);
+        assert.equal(details.naturalHeight, 900);
+        assert.ok(Math.abs(details.ratio - 16 / 9) < 0.01);
+        assert.equal(details.fit, "contain");
+      }
+
+      for (const [path, file] of [
+        ["/servicos/criacao-de-sites/", "criacao-sites"],
+        ["/servicos/nexora/", "nexora"],
+        ["/servicos/cursos-e-inteligencia-artificial/", "mj-academy"],
+      ]) {
+        await page.goto(baseUrl + path);
+        const image = page.locator(".feature-hero .service-artwork");
+        const src = await image.evaluate(async (element) => {
+          await element.decode();
+          return new URL(element.currentSrc).pathname;
+        });
+        assert.equal(src, `/visuals/premium/${file}.webp`);
+        assert.equal(await image.getAttribute("fetchpriority"), "high");
+      }
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+test("falha no download do WebP aciona o SVG local com o quadro preservado", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.route("**/visuals/premium/criacao-sites.webp", (route) => route.abort());
+    await page.goto(`${baseUrl}/servicos/criacao-de-sites/`);
+    const fallback = page.locator('.feature-hero img[src="/visuals/criacao-de-sites.svg"]');
+    await fallback.waitFor();
+    const ratio = await fallback.evaluate(async (element) => {
+      await element.decode();
+      const rect = element.getBoundingClientRect();
+      return rect.width / rect.height;
+    });
+    assert.ok(Math.abs(ratio - 16 / 9) < 0.01);
+  } finally {
+    await page.close();
   }
 });

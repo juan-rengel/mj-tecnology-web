@@ -81,9 +81,9 @@ export function ServiceCarousel() {
           rewind
           grabCursor
           coverflowEffect={{
-            rotate: 22,
+            rotate: 24,
             stretch: 6,
-            depth: 130,
+            depth: 150,
             scale: 0.91,
             modifier: 1,
             slideShadows: false,
@@ -109,7 +109,7 @@ export function ServiceCarousel() {
               <ServiceCard
                 service={service}
                 active={index === selected}
-                priority={Math.abs(index - initialIndex) <= 1}
+                priority={index === initialIndex}
                 onSelect={() => slider.current?.slideTo(index)}
               />
             </SwiperSlide>

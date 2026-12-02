@@ -4,13 +4,33 @@ type LocalImage = { src: `/${string}`; width: number; height: number };
 
 export const officialLogo: LocalImage | null = null;
 
-// Register an approved 800:520 WebP under /media/services for each slug.
-export const serviceImages: Partial<Record<ServiceSlug, `/${string}.webp`>> = {};
+export const serviceImages: Partial<Record<ServiceSlug, `/${string}.webp`>> = {
+  "artes-publicitarias": "/visuals/premium/artes-publicitarias.webp",
+  "identidade-visual": "/visuals/premium/identidade-visual.webp",
+  "edicao-de-videos": "/visuals/premium/edicao-videos.webp",
+  "cardapio-digital": "/visuals/premium/cardapio-digital.webp",
+  "criacao-de-sites": "/visuals/premium/criacao-sites.webp",
+  "trafego-pago": "/visuals/premium/trafego-pago.webp",
+  "sistemas-personalizados": "/visuals/premium/sistemas-personalizados.webp",
+  nexora: "/visuals/premium/nexora.webp",
+  "cursos-e-inteligencia-artificial": "/visuals/premium/mj-academy.webp",
+};
+
+export function getServiceArtwork(slug: ServiceSlug) {
+  const fallback = { src: `/visuals/${slug}.svg`, width: 800, height: 520 };
+  const src = serviceImages[slug];
+  return { primary: src ? { src, width: 1600, height: 900 } : fallback, fallback };
+}
 
 export const siteIdentity: {
   origin: string | null;
   socialImage: (LocalImage & { alt: string }) | null;
 } = {
   origin: null,
-  socialImage: null,
+  socialImage: {
+    src: "/visuals/premium/compartilhamento.webp",
+    width: 1600,
+    height: 900,
+    alt: "Estação de criação digital com iluminação azul da MJ Tecnology",
+  },
 };

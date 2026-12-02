@@ -23,7 +23,7 @@ Abra `http://localhost:3000`.
 - `src/styles/tokens.css` define a paleta da marca para CSS e Tailwind.
 - `tests/` usa o executor nativo do Node para verificar as configurações e os artefatos estáticos.
 
-As ilustrações conceituais em `public/visuals/` usam o slug do serviço como nome de arquivo. Manrope e Space Grotesk são servidas localmente em WOFF2, com as respectivas licenças OFL em `public/fonts/`. As versões latinas vieram do Fontsource 5.3.0.
+Os WebP conceituais de 1600 × 900 ficam em `public/visuals/premium/`. Os SVGs pelo slug em `public/visuals/` são os fallbacks. Manrope e Space Grotesk são servidas localmente em WOFF2, com as respectivas licenças OFL em `public/fonts/`. As versões latinas vieram do Fontsource 5.3.0.
 
 ## Verificações
 
@@ -60,8 +60,8 @@ A versão ainda estava abaixo da janela padrão de 24 horas do pnpm. Como a fund
 
 ## Configuração comercial e publicação
 
-- Em `src/config/brand.ts`, informe o logotipo oficial com dimensões e caminho local. Para cada novo WebP (proporção 800:520), salve o arquivo em `public/media/services/` e associe o caminho ao slug em `serviceImages`. Os SVGs permanecem como fallback.
-- Configure `siteIdentity.origin` com a origem HTTPS oficial e `siteIdentity.socialImage` com imagem, texto alternativo e dimensões. As páginas têm títulos e descrições próprios. A origem confirma os endereços canônicos. A imagem só aparece no compartilhamento quando a origem e o arquivo oficial estiverem configurados.
+- Em `src/config/brand.ts`, informe o logotipo oficial com dimensões e caminho local. Para substituir um WebP de 1600 × 900, atualize o arquivo em `public/visuals/premium/` e confirme o caminho do slug em `serviceImages`. O componente carrega o SVG se o WebP falhar.
+- Configure `siteIdentity.origin` com a origem HTTPS oficial e `siteIdentity.socialImage` com imagem, texto alternativo e dimensões. As páginas têm títulos e descrições próprios. A origem confirma os endereços canônicos. A imagem de compartilhamento já consta nos metadados com caminho relativo. Configure a origem oficial para o build gerar URLs absolutas para os leitores de compartilhamento, junto com os endereços canônicos.
 - Em `src/config/integrations.ts`, inclua apenas o endereço oficial do WhatsApp Business (`wa.me` ou `api.whatsapp.com/send`), os perfis oficiais, a apresentação aprovada do NEXORA e os links da Kiwify aprovados. Os links do site só aparecem quando têm destinos compatíveis. Rastreamento continua desativado.
 - Em `src/config/academy.ts`, confirme identificação do produtor, tipo de produto, descrição, imagem e eventual preço. Altere o estado do produto para `published` após aprovação. Associe a página de vendas a `affiliateUrl` e o checkout a `checkoutUrl`. Registre os dois endereços aprovados em `kiwifyAffiliateLinks`, mantendo o parâmetro `afid` de cada link.
 - Revise as páginas de privacidade e informações comerciais com a identificação jurídica, dados aplicáveis de registro, canal oficial de atendimento e contato de privacidade confirmados. Valide os detalhes do provedor de hospedagem, o tratamento efetivo de dados e as condições comerciais antes de publicar.

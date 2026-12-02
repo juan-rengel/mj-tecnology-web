@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ServiceArtwork } from "./service-artwork";
 import { ArrowUpRight } from "lucide-react";
 import { getOfferLabel, getServiceContent } from "../config/service-content";
 import { servicePath } from "../config/navigation";
@@ -20,11 +20,11 @@ export function ServiceCard({
   heading: Heading = "h3",
   onSelect,
 }: ServiceCardProps) {
-  const { image, category } = getServiceContent(service.slug);
+  const { category } = getServiceContent(service.slug);
   const offer = getOfferLabel(service);
   const art = (
     <div className="service-card-art">
-      <Image src={image} alt="" width={800} height={520} loading={priority ? "eager" : "lazy"} />
+      <ServiceArtwork slug={service.slug} priority={priority} />
     </div>
   );
   const details = (
@@ -41,6 +41,7 @@ export function ServiceCard({
   if (active) {
     return (
       <Link
+        draggable={false}
         className="service-card"
         href={servicePath(service.slug)}
         aria-label={`Ver detalhes de ${service.name}`}

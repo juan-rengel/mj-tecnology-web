@@ -6,7 +6,7 @@ const name = "MJ Tecnology";
 const defaultDescription =
   "Tecnologia, desenvolvimento de software, inteligência artificial e marketing digital.";
 
-const origin = getHttpsUrl(siteIdentity.origin)?.origin;
+export const siteOrigin = getHttpsUrl(siteIdentity.origin)?.origin;
 
 export function pageMetadata(
   path: string,
@@ -15,15 +15,15 @@ export function pageMetadata(
 ): Metadata {
   const label = title ? `${title} | ${name}` : name;
   const socialImage =
-    origin && siteIdentity.socialImage
-      ? { ...siteIdentity.socialImage, url: new URL(siteIdentity.socialImage.src, origin).href }
+    siteOrigin && siteIdentity.socialImage
+      ? { ...siteIdentity.socialImage, url: new URL(siteIdentity.socialImage.src, siteOrigin).href }
       : undefined;
-  const canonical = origin ? new URL(path, origin).href : undefined;
+  const canonical = siteOrigin ? new URL(path, siteOrigin).href : undefined;
 
   return {
     title: title ?? { default: name, template: "%s | MJ Tecnology" },
     description,
-    ...(origin && { metadataBase: new URL(origin), alternates: { canonical } }),
+    ...(siteOrigin && { metadataBase: new URL(siteOrigin), alternates: { canonical } }),
     openGraph: {
       type: "website",
       locale: "pt_BR",
@@ -34,7 +34,7 @@ export function pageMetadata(
       images: socialImage && [socialImage],
     },
     twitter: {
-      card: socialImage ? "summary_large_image" : "summary",
+      card: siteIdentity.socialImage ? "summary_large_image" : "summary",
       title: label,
       description,
       images: socialImage && [socialImage],

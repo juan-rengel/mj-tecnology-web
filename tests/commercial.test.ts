@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { officialLogo, serviceImages, siteIdentity } from "../src/config/brand.ts";
+import {
+  getServiceArtwork,
+  officialLogo,
+  serviceImages,
+  siteIdentity,
+} from "../src/config/brand.ts";
 import { academyProducts } from "../src/config/academy.ts";
 import {
   getKiwifyAffiliateUrl,
@@ -61,9 +66,9 @@ test("a oferta não divulga preço e os recursos provisórios permanecem sem dad
   assert.ok(academyProducts.every((product) => product.price === null));
   assert.equal(officialLogo, null);
   assert.equal(siteIdentity.origin, null);
-  assert.equal(siteIdentity.socialImage, null);
-  assert.deepEqual(serviceImages, {});
+  assert.equal(siteIdentity.socialImage?.src, "/visuals/premium/compartilhamento.webp");
   for (const { slug } of services) {
-    assert.equal(getServiceContent(slug).image, `/visuals/${slug}.svg`);
+    assert.equal(getServiceContent(slug).image, serviceImages[slug]);
+    assert.equal(getServiceArtwork(slug).fallback.src, `/visuals/${slug}.svg`);
   }
 });

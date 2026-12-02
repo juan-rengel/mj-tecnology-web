@@ -1,8 +1,7 @@
-import Image from "next/image";
+import { ServiceArtwork } from "./service-artwork";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { getServiceContent } from "../config/service-content";
 import type { ServiceSlug } from "../config/services";
 
 type FeatureHeroProps = {
@@ -27,13 +26,7 @@ export function FeatureHero({ slug, title, label, description, children }: Featu
           {children}
         </div>
         <figure>
-          <Image
-            src={getServiceContent(slug).image}
-            alt=""
-            width={800}
-            height={520}
-            loading="eager"
-          />
+          <ServiceArtwork slug={slug} priority />
           <figcaption>Ilustração conceitual</figcaption>
         </figure>
       </header>

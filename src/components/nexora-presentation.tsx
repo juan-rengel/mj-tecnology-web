@@ -82,7 +82,7 @@ export function NexoraPresentation() {
             Pedidos e entregas completam a visão operacional para a gestão.
           </p>
         </div>
-        <ModelPreview image={content.image} name="Painel conceitual do NEXORA" />
+        <ModelPreview slug="nexora" name="Painel conceitual do NEXORA" />
       </section>
       <section aria-labelledby="modules-title" className="product-section">
         <h2 id="modules-title">Módulos previstos</h2>

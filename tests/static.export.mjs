@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { serviceImages, siteIdentity } from "../src/config/brand.ts";
 import { servicePath } from "../src/config/navigation.ts";
 import { services } from "../src/config/services.ts";
 
@@ -44,9 +45,8 @@ test("o catálogo exibe as categorias e referencia nove ilustrações locais", a
   const catalog = await readExport("servicos/index.html");
 
   for (const { slug } of services) {
-    const image = `visuals/${slug}.svg`;
-    assert.ok(catalog.includes(`src="/${image}"`), slug);
-    assert.match(await readExport(image), /<svg\b/);
+    assert.ok(catalog.includes(`src="${serviceImages[slug]}"`), slug);
+    assert.match(await readExport(`visuals/${slug}.svg`), /<svg\b/);
   }
 
   assert.match(catalog, /Sistema próprio/);
@@ -116,8 +116,23 @@ test("a exportação inclui portfólio, privacidade, informações comerciais e 
     assert.ok(html.includes(`${heading}</h1>`));
     assert.match(html, /property="og:title"/);
     assert.match(html, /name="twitter:card"/);
-    assert.doesNotMatch(html, /rel="canonical"|property="og:image"/);
+    assert.doesNotMatch(html, /rel="canonical"/);
+    assert.ok(html.includes(`property="og:image" content="${siteIdentity.socialImage.src}"`));
   }
   assert.doesNotMatch(home, /class="whatsapp-float|href="https:\/\/wa\.me/);
   assert.match(portfolio, /Ilustração conceitual de demonstração/);
+});
+
+test("os dez WebP chegam à exportação sem alteração de bytes", async () => {
+  const paths = [...Object.values(serviceImages), siteIdentity.socialImage.src];
+  assert.equal(new Set(paths).size, 10);
+  for (const path of paths) {
+    const [source, exported] = await Promise.all([
+      readFile(new URL(`../public${path}`, import.meta.url)),
+      readFile(new URL(`../out${path}`, import.meta.url)),
+    ]);
+    assert.equal(exported.toString("ascii", 0, 4), "RIFF", path);
+    assert.equal(exported.toString("ascii", 8, 12), "WEBP", path);
+    assert.equal(exported.equals(source), true, path);
+  }
 });

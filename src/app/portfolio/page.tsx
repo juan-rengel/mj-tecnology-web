@@ -22,13 +22,13 @@ export default function PortfolioPage() {
       </header>
       <ul className="catalog-grid">
         {services.flatMap((service) => {
-          const { image, models } = getServiceContent(service.slug);
+          const { models } = getServiceContent(service.slug);
           const model = models[0];
           if (!model) return [];
 
           return [
             <li key={service.slug} id={service.slug} className="portfolio-card detail-panel">
-              <ModelPreview image={image} name={model.name} />
+              <ModelPreview slug={service.slug} name={model.name} />
               <h2>{model.name}</h2>
               <p>{model.description}</p>
               <Link className="back-link" href={servicePath(service.slug)}>

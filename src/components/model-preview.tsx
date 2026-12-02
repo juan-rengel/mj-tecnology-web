@@ -1,10 +1,11 @@
 "use client";
 
 import { Maximize2, X } from "lucide-react";
-import Image from "next/image";
+import { ServiceArtwork } from "./service-artwork";
+import type { ServiceSlug } from "../config/services";
 import { useId, useRef } from "react";
 
-export function ModelPreview({ image, name }: { image: string; name: string }) {
+export function ModelPreview({ slug, name }: { slug: ServiceSlug; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const captionId = useId();
@@ -18,7 +19,7 @@ export function ModelPreview({ image, name }: { image: string; name: string }) {
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        <Image src={image} alt="" width={800} height={520} />
+        <ServiceArtwork slug={slug} />
         <span>
           <Maximize2 size={17} aria-hidden="true" /> Ampliar
         </span>
@@ -41,7 +42,7 @@ export function ModelPreview({ image, name }: { image: string; name: string }) {
           </button>
         </div>
         <figure>
-          <Image src={image} alt="" width={800} height={520} />
+          <ServiceArtwork slug={slug} />
           <figcaption id={captionId}>Ilustração conceitual de demonstração.</figcaption>
         </figure>
       </dialog>

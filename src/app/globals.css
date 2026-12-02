@@ -333,7 +333,7 @@ h3 {
 .gallery-track .swiper-slide {
   width: clamp(15.25rem, 76vw, 25.75rem);
   height: auto;
-  opacity: 0.77;
+  opacity: 0.73;
   transition-property: transform, opacity;
 }
 
@@ -358,10 +358,10 @@ a.service-card:hover {
 }
 
 .gallery-track .swiper-slide-active .service-card {
-  border-color: #769bea;
+  border-color: #88a8eb;
   box-shadow:
-    0 10px 34px #020510a8,
-    0 0 0 1px #587cc338;
+    0 16px 38px #020510c2,
+    0 0 16px #3d73de29;
 }
 
 .gallery-track .service-card:focus-visible {
@@ -381,10 +381,13 @@ a.service-card:hover {
   background: #142344;
 }
 
-.service-card-art img {
+.service-artwork {
+  display: block;
   width: 100%;
-  aspect-ratio: 1.7;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background-color: #080c15;
 }
 
 .service-card-body {
@@ -746,8 +749,8 @@ a.service-card:hover {
   inset: 0;
   pointer-events: none;
   box-shadow:
-    inset 0 1px 0 #d0e2ff40,
-    inset 0 -24px 36px -28px #0a1126;
+    inset 0 1px 0 #d0e2ff50,
+    inset 0 -16px 22px -18px #080d1b;
   content: "";
 }
 

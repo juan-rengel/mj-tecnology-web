@@ -1,4 +1,4 @@
-import { serviceImages } from "./brand.ts";
+import { getServiceArtwork } from "./brand.ts";
 import { formatPricing } from "./services.ts";
 import type { CatalogService, ServiceSlug } from "./services.ts";
 
@@ -167,7 +167,7 @@ const copy = {
 } as const satisfies Record<ServiceSlug, Omit<ServiceContent, "image">>;
 
 export function getServiceContent(slug: ServiceSlug): ServiceContent {
-  return { ...copy[slug], image: serviceImages[slug] ?? `/visuals/${slug}.svg` };
+  return { ...copy[slug], image: getServiceArtwork(slug).primary.src };
 }
 
 export function getOfferLabel(service: CatalogService) {
